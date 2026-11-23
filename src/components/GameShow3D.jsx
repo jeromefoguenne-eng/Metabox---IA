@@ -314,9 +314,9 @@ export default function GameShow3D({
       }
       particleGeo.attributes.position.needsUpdate = true;
 
-      // Parallaxe douce
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouseOffset.x * 0.5, 0.05);
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, -mouseOffset.y * 0.3, 0.05);
+      // Caméra Three.js strictement fixe (zéro mouvement parasite du plateau)
+      camera.position.x = 0;
+      camera.position.y = 0;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
@@ -370,14 +370,10 @@ export default function GameShow3D({
       />
 
       {/* =========================================================================
-          1. MOTEUR VIDÉO BROADCAST WAN 2.1 (21 PLANS STORYBOARD + CROSSFADE + SYNC VOCALE)
+          1. MOTEUR VIDÉO BROADCAST WAN 2.1 (CAMÉRA TRÉPIED FIXE + CROSSFADE + SYNC VOCALE)
           ========================================================================= */}
       <div 
-        className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none transition-transform duration-300 ease-out"
-        style={{
-          transform: `translate3d(${mouseOffset.x * 6}px, ${mouseOffset.y * 4}px, 0)`,
-          transformOrigin: 'center center'
-        }}
+        className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none"
       >
         {/* Vidéo sortante en fondu enchaîné (zéro flash noir lors du changement de plan) */}
         {prevVideo && isTransitioning && (
