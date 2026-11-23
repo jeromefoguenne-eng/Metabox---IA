@@ -324,13 +324,13 @@ def get_gpu_temp():
     except Exception:
         return 45
 
-def wait_for_cool_gpu(target_temp=56):
+def wait_for_cool_gpu(target_temp=48):
     temp = get_gpu_temp()
-    print(f"🌡️ GPU : {temp}°C (cible <= {target_temp}°C)", flush=True)
+    print(f"🌡️ Contrôle thermique strict GPU : {temp}°C (cible reprise <= {target_temp}°C)", flush=True)
     while temp > target_temp:
         time.sleep(10)
         temp = get_gpu_temp()
-        print(f"   ❄️ Refroidissement actif : {temp}°C...", flush=True)
+        print(f"   ❄️ Refroidissement actif RTX 4070 Ti : {temp}°C...", flush=True)
 
 def wait_for_comfy_ready():
     print("⏳ Attente de la disponibilité de ComfyUI (127.0.0.1:8188)...", flush=True)
@@ -338,11 +338,13 @@ def wait_for_comfy_ready():
         try:
             with urllib.request.urlopen(f"{COMFY_URL}/queue", timeout=3) as resp:
                 if resp.status == 200:
-                    print("✅ ComfyUI prêt !", flush=True)
-                    return
+                    q = json.loads(resp.read().decode())
+                    if len(q.get("queue_running", [])) == 0 and len(q.get("queue_pending", [])) == 0:
+                        print("✅ ComfyUI prêt et libre !", flush=True)
+                        return
         except Exception:
             pass
-        time.sleep(3)
+        time.sleep(6)
 
 def build_workflow(start_img_name, prompt_text, prefix, frames=65, steps=28):
     return {
@@ -385,7 +387,7 @@ def build_workflow(start_img_name, prompt_text, prefix, frames=65, steps=28):
     }
 
 def render_segment(start_img_name, prompt_text, prefix):
-    wait_for_cool_gpu(target_temp=56)
+    wait_for_cool_gpu(target_temp=48)
     wf = build_workflow(start_img_name, prompt_text, prefix, frames=65, steps=28)
     req = urllib.request.Request(f"{COMFY_URL}/prompt", data=json.dumps({"prompt": wf}).encode("utf-8"), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req) as resp:
@@ -453,6 +455,9 @@ def produce_plan(plan, voice_durations):
     for s in range(num_segs):
         seg_start_sec = s * 4.0
         local_seg = os.path.join(WORK_DIR, f"{pid}_seg{s+1}.mp4")
+        comfy_existing = os.path.join(COMFY_OUTPUT, f"SB21_{pid}_s{s+1}_00001.mp4")
+        if not (os.path.exists(local_seg) and os.path.getsize(local_seg) > 500_000) and os.path.exists(comfy_existing) and os.path.getsize(comfy_existing) > 500_000:
+            shutil.copy2(comfy_existing, local_seg)
         if os.path.exists(local_seg) and os.path.getsize(local_seg) > 500_000:
             print(f"   ⏭️ Segment {s+1}/{num_segs} déjà en cache local.", flush=True)
         else:
@@ -468,7 +473,8 @@ def produce_plan(plan, voice_durations):
             prompt = UNIFORM_PREFIX + action
             seg_src = render_segment(current_start, prompt, f"SB21_{pid}_s{s+1}")
             shutil.copy2(seg_src, local_seg)
-            time.sleep(12)
+            print("   ❄️ Pause thermique de sécurité inter-segments (45s)...", flush=True)
+            time.sleep(45)
 
         seg_files.append(local_seg)
 
@@ -489,6 +495,9 @@ def produce_plan(plan, voice_durations):
     for alias in plan.get("legacy_aliases", []):
         shutil.copy2(final_wwtbam, os.path.join(MAIN_VID_DIR, alias))
         print(f"   ↳ Alias synchronisé : public/videos/{alias}", flush=True)
+
+    print("   ❄️ Grande pause thermique inter-plans (90s) pour préserver la RTX 4070 Ti...", flush=True)
+    time.sleep(90)
 
 if __name__ == "__main__":
     wait_for_comfy_ready()
