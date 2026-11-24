@@ -1,36 +1,47 @@
 import { getAssetPath } from "../utils/assetPath";
 import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
 import confetti from 'canvas-confetti';
-import { Trophy, AlertTriangle, Sparkles, Volume2 } from 'lucide-react';
+import { Trophy, AlertTriangle } from 'lucide-react';
 import { sounds } from '../utils/soundEffects';
 
 /**
- * GameShow3D - Moteur Vidéo Broadcast Wan 2.1 (Animation Pixar Vivante)
- * 
- * - De VRAIES animations de personnages en mouvement continu (Wan 2.1 I2V) :
- *   • Idle / Question en cours : Henri parle, sourit, gesticule avec ses mains face au pupitre HECh,
- *     la foule applaudit dans les gradins.
- *   • Bonne réponse (Célébration) : Henri applaudit vivement avec enthousiasme, l'écran étincelle,
- *     la foule fête la réussite.
- *   • Mauvaise réponse (Erreur) : Henri compatissant avec hochement empathique.
- *   • Grande Victoire 60 ECTS : Henri brandit le trophée doré HECh sous les gerbes d'étincelles !
- * - Calque Three.js temps réel par-dessus : projecteurs volumétriques orientables et poussière dorée.
- * - Gerbes de confettis dorés et effets sonores synchronisés.
+ * GameShow3D — Moteur Broadcast WWTBAM HECh (Trépied 100 % Fixe + Visage Pixar HD Net + Lip-Sync Audio 60 FPS)
+ *
+ * - Zéro mouvement parasite du plateau (aucun cône rotatif, aucune parallaxe souris).
+ * - 21 plans vidéo Wan 2.1 1080p (corps, bras, mains, public animé, vrai logo HECh verrouillé).
+ * - Calque Canvas 2D HD aligné 1:1 (aspect-video) :
+ *   • Restaure le visage Pixar HD cristallin d'Henri (zéro flou, zéro déformation) adapté à l'émotion.
+ *   • Anime la bouche (lèvres, mâchoire, dents) à 60 FPS directement au rythme réel de l'onde vocale (AnalyserNode).
+ *   • Anime des clignements naturels des yeux toutes les 3–4,5 secondes.
  */
 export default function GameShow3D({
-  reaction = 'idle', // 'idle' | 'speaking' | 'focus' | 'correct' | 'wrong' | 'victory' | 'suspense' | 'pressure' | 'joker_5050' | 'joker_public' | 'joker_sar'
+  reaction = 'idle',
   theme = 'millionnaire',
   themeColor = '#38bdf8',
   currentQuestionIdx = 0
 }) {
-  const containerRef = useRef(null);
-  const canvasRef = useRef(null);
   const videoRef = useRef(null);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const faceCanvasRef = useRef(null);
   const reactionPrevRef = useRef(reaction);
 
-  // Détermination de la source vidéo selon les 21 Plans du Storyboard validé (100% cohérent)
+  // Préchargement des visages Pixar HD cristallins (zéro flou) selon l'émotion
+  const headImagesRef = useRef({});
+  useEffect(() => {
+    const sources = {
+      neutral: getAssetPath('/images/storyboard/master_wwtbam_hech_base.jpg'),
+      happy: getAssetPath('/images/storyboard/sb_plan19_bonne_reponse.jpg'),
+      sad: getAssetPath('/images/storyboard/sb_plan20_defaite.jpg'),
+      serious: getAssetPath('/images/storyboard/sb_plan13_pression2.jpg'),
+    };
+    Object.entries(sources).forEach(([key, src]) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+      headImagesRef.current[key] = img;
+    });
+  }, []);
+
+  // Détermination du plan vidéo parmi les 21 Plans du Storyboard validé
   const getVideoSrc = () => {
     if (reaction === 'victory') return getAssetPath('/videos/wwtbam/plan21_victoire.mp4');
     if (reaction === 'correct') return getAssetPath('/videos/wwtbam/plan19_bonne_reponse.mp4');
@@ -43,13 +54,9 @@ export default function GameShow3D({
       if (currentQuestionIdx >= 7) return getAssetPath('/videos/wwtbam/plan13_pression2.mp4');
       return getAssetPath('/videos/wwtbam/plan12_pression1.mp4');
     }
-
-    // Présentation de l'émission (Plan 01)
     if (reaction === 'intro_presentation') {
       return getAssetPath('/videos/wwtbam/plan01_presentation.mp4');
     }
-
-    // Les 10 plans distincts de questions génériques (Plans 02 à 11)
     if (reaction === 'speaking') {
       const qPlans = [
         '/videos/wwtbam/plan02_q1.mp4',
@@ -66,18 +73,14 @@ export default function GameShow3D({
       const idx = Math.max(0, Math.min(qPlans.length - 1, currentQuestionIdx));
       return getAssetPath(qPlans[idx]);
     }
-
-    // Plan 15 — Écoute silencieuse attentive (bouche strictement fermée, 20s)
     return getAssetPath('/videos/wwtbam/plan15_ecoute.mp4');
   };
 
   const [currentVideo, setCurrentVideo] = useState(getVideoSrc());
   const [prevVideo, setPrevVideo] = useState(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const silenceFramesRef = useRef(0);
   const noVoiceFramesRef = useRef(0);
 
-  // Transition fluide sans flash noir (Crossfade 300ms entre deux plans de même esthétique)
   const switchVideoSmoothly = (nextSrc) => {
     setCurrentVideo((curr) => {
       if (curr === nextSrc) return curr;
@@ -86,14 +89,13 @@ export default function GameShow3D({
       setTimeout(() => {
         setIsTransitioning(false);
         setPrevVideo(null);
-      }, 320);
+      }, 280);
       return nextSrc;
     });
   };
 
   useEffect(() => {
     const nextSrc = getVideoSrc();
-    silenceFramesRef.current = 0;
     noVoiceFramesRef.current = 0;
     switchVideoSmoothly(nextSrc);
     if (videoRef.current) {
@@ -102,50 +104,7 @@ export default function GameShow3D({
     }
   }, [reaction, currentQuestionIdx]);
 
-  // Synchronisation Audio -> Vidéo en temps réel (60 FPS via Web Audio AnalyserNode)
-  useEffect(() => {
-    let rafId;
-    const isVocalState = ['speaking', 'intro_presentation', 'pressure', 'joker_5050', 'joker_public', 'joker_sar'].includes(reaction);
-    const focusPath = getAssetPath('/videos/wwtbam/plan15_ecoute.mp4');
-
-    const syncLoop = () => {
-      const vid = videoRef.current;
-      if (vid) {
-        const playingVoice = sounds.isVoicePlaying();
-        if (isVocalState) {
-          if (!playingVoice) {
-            noVoiceFramesRef.current += 1;
-            // Si la voix est arrêtée depuis > 300ms (~18 frames), basculer sur l'écoute silencieuse bouche fermée
-            if (noVoiceFramesRef.current > 18 && currentVideo !== focusPath) {
-              switchVideoSmoothly(focusPath);
-            }
-          } else {
-            noVoiceFramesRef.current = 0;
-            const amp = sounds.getRealVoiceAmplitude();
-            if (amp < 0.04) {
-              silenceFramesRef.current += 1;
-              // Pause respiratoire naturelle entre deux phrases : ralentir doucement le mouvement des lèvres
-              if (silenceFramesRef.current > 12) {
-                vid.playbackRate = 0.25;
-              }
-            } else {
-              silenceFramesRef.current = 0;
-              vid.playbackRate = 1.0;
-            }
-          }
-        } else {
-          // États silencieux ou célébrations/défaites : vitesse nominale 1.0
-          if (vid.playbackRate !== 1.0) vid.playbackRate = 1.0;
-        }
-      }
-      rafId = requestAnimationFrame(syncLoop);
-    };
-
-    rafId = requestAnimationFrame(syncLoop);
-    return () => cancelAnimationFrame(rafId);
-  }, [reaction, currentVideo]);
-
-  // Célébrations interactives (confettis, sons)
+  // Célébrations visuelles (confettis)
   useEffect(() => {
     if (reactionPrevRef.current !== reaction) {
       if (reaction === 'correct') {
@@ -155,10 +114,6 @@ export default function GameShow3D({
           origin: { y: 0.52 },
           colors: ['#38bdf8', '#fbbf24', '#f59e0b', '#10b981', '#ec4899', '#fde047']
         });
-        try {
-          if (sounds && sounds.correct) sounds.correct();
-        } catch (e) {}
-
       } else if (reaction === 'victory') {
         confetti({
           particleCount: 160,
@@ -166,226 +121,198 @@ export default function GameShow3D({
           origin: { y: 0.48 },
           colors: ['#fbbf24', '#f59e0b', '#fde047', '#38bdf8', '#a855f7', '#10b981']
         });
-        try {
-          if (sounds && sounds.correct) sounds.correct();
-        } catch (e) {}
-
-      } else if (reaction === 'wrong') {
-        try {
-          if (sounds && sounds.wrong) sounds.wrong();
-        } catch (e) {}
       }
       reactionPrevRef.current = reaction;
     }
   }, [reaction]);
 
-  // Calque Three.js Temps Réel (Projecteurs studio mobiles & Poussière dorée)
+  // =========================================================================
+  // BOUCLE 60 FPS : VISAGE PIXAR HD NET + LIP-SYNC AUDIO RÉEL + CLIGNEMENTS
+  // =========================================================================
   useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    let rafId;
+    let smoothAmp = 0;
+    let nextBlinkAt = performance.now() + 2800 + Math.random() * 2000;
+    let blinkEndAt = 0;
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const isVocalState = ['speaking', 'intro_presentation', 'pressure', 'joker_5050', 'joker_public', 'joker_sar'].includes(reaction);
+    const focusPath = getAssetPath('/videos/wwtbam/plan15_ecoute.mp4');
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0, 6.8);
+    const renderFaceAndSync = (now) => {
+      const canvas = faceCanvasRef.current;
+      const vid = videoRef.current;
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Particules de poussière dorée atmosphérique Pixar
-    const particleCount = 100;
-    const particleGeo = new THREE.BufferGeometry();
-    const posArray = new Float32Array(particleCount * 3);
-    const speedArray = new Float32Array(particleCount * 3);
-
-    for (let i = 0; i < particleCount; i++) {
-      posArray[i * 3 + 0] = (Math.random() - 0.5) * 12;
-      posArray[i * 3 + 1] = (Math.random() - 0.5) * 7;
-      posArray[i * 3 + 2] = (Math.random() - 0.5) * 5;
-
-      speedArray[i * 3 + 0] = (Math.random() - 0.5) * 0.002;
-      speedArray[i * 3 + 1] = Math.random() * 0.004 + 0.002;
-      speedArray[i * 3 + 2] = (Math.random() - 0.5) * 0.002;
-    }
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-
-    const pCanvas = document.createElement('canvas');
-    pCanvas.width = 32;
-    pCanvas.height = 32;
-    const pCtx = pCanvas.getContext('2d');
-    const pGrad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    pGrad.addColorStop(0, 'rgba(254, 240, 138, 1)');
-    pGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.5)');
-    pGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    pCtx.fillStyle = pGrad;
-    pCtx.fillRect(0, 0, 32, 32);
-    const pTexture = new THREE.CanvasTexture(pCanvas);
-
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.12,
-      map: pTexture,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      opacity: 0.8
-    });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
-
-    // Faisceaux Volumétriques de Projecteurs Studio (Gauche & Droite)
-    const beamGeo = new THREE.ConeGeometry(1.4, 7.5, 20, 1, true);
-
-    const beamMatL = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.10,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const beamL = new THREE.Mesh(beamGeo, beamMatL);
-    beamL.position.set(-3.2, 3.2, 0.5);
-    beamL.rotation.z = Math.PI / 4.8;
-    scene.add(beamL);
-
-    const beamMatR = new THREE.MeshBasicMaterial({
-      color: 0xfbbf24,
-      transparent: true,
-      opacity: 0.10,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const beamR = new THREE.Mesh(beamGeo, beamMatR);
-    beamR.position.set(3.2, 3.2, 0.5);
-    beamR.rotation.z = -Math.PI / 4.8;
-    scene.add(beamR);
-
-    let animId;
-    let clock = new THREE.Clock();
-
-    const animateThree = () => {
-      animId = requestAnimationFrame(animateThree);
-      const t = clock.getElapsedTime();
-
-      // Balayage dynamique des projecteurs
-      beamL.rotation.z = Math.PI / 4.8 + Math.sin(t * 0.9) * 0.08;
-      beamL.rotation.x = -0.12 + Math.cos(t * 0.7) * 0.04;
-
-      beamR.rotation.z = -Math.PI / 4.8 - Math.cos(t * 0.9) * 0.08;
-      beamR.rotation.x = -0.12 + Math.sin(t * 0.7) * 0.04;
-
-      // Réaction lumineuse vive
-      if (reaction === 'correct' || reaction === 'victory') {
-        beamMatL.color.setHex(0x10b981);
-        beamMatR.color.setHex(0xfbbf24);
-        beamMatL.opacity = 0.22 + Math.sin(t * 8) * 0.08;
-        beamMatR.opacity = 0.22 + Math.cos(t * 8) * 0.08;
-      } else if (reaction === 'wrong') {
-        beamMatL.color.setHex(0xf43f5e);
-        beamMatR.color.setHex(0xe11d48);
-        beamMatL.opacity = 0.24 + Math.sin(t * 12) * 0.08;
-        beamMatR.opacity = 0.24 + Math.cos(t * 12) * 0.08;
-      } else {
-        beamMatL.color.setHex(0x38bdf8);
-        beamMatR.color.setHex(0xfbbf24);
-        beamMatL.opacity = 0.10 + Math.sin(t * 0.6) * 0.03;
-        beamMatR.opacity = 0.10 + Math.cos(t * 0.6) * 0.03;
-      }
-
-      // Ascension des particules de poussière dorée
-      const pos = particleGeo.attributes.position.array;
-      for (let i = 0; i < particleCount; i++) {
-        pos[i * 3 + 1] += speedArray[i * 3 + 1];
-        pos[i * 3 + 0] += Math.sin(t + i) * 0.001;
-        if (pos[i * 3 + 1] > 4.2) {
-          pos[i * 3 + 1] = -4.2;
-          pos[i * 3 + 0] = (Math.random() - 0.5) * 12;
+      // 1. Retour automatique sur écoute silencieuse dès fin de voix
+      const playingVoice = sounds.isVoicePlaying();
+      if (isVocalState) {
+        if (!playingVoice) {
+          noVoiceFramesRef.current += 1;
+          if (noVoiceFramesRef.current > 20 && currentVideo !== focusPath) {
+            switchVideoSmoothly(focusPath);
+          }
+        } else {
+          noVoiceFramesRef.current = 0;
         }
       }
-      particleGeo.attributes.position.needsUpdate = true;
 
-      // Caméra Three.js strictement fixe (zéro mouvement parasite du plateau)
-      camera.position.x = 0;
-      camera.position.y = 0;
-      camera.lookAt(0, 0, 0);
+      // 2. Mesure temps réel de l'amplitude vocale (Web Audio AnalyserNode)
+      const rawAmp = playingVoice ? sounds.getRealVoiceAmplitude() : 0;
+      const alpha = rawAmp > smoothAmp ? 0.52 : 0.30; // attaque vive, fermeture naturelle
+      smoothAmp = smoothAmp + (rawAmp - smoothAmp) * alpha;
+      if (smoothAmp < 0.015) smoothAmp = 0;
 
-      renderer.render(scene, camera);
+      // 3. Dessin haute définition du visage Pixar net + lèvres synchronisées
+      if (canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        if (cw > 0 && ch > 0) {
+          const tw = Math.round(cw * dpr);
+          const th = Math.round(ch * dpr);
+          if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+          }
+
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Sélection du visage Pixar HD correspondant à l'émotion actuelle
+          const moodKey =
+            (reaction === 'correct' || reaction === 'victory') ? 'happy'
+            : (reaction === 'wrong' || reaction === 'defeat') ? 'sad'
+            : (reaction === 'pressure' || reaction === 'suspense' || currentQuestionIdx >= 7) ? 'serious'
+            : 'neutral';
+
+          const headImg = headImagesRef.current[moodKey]?.complete
+            ? headImagesRef.current[moodKey]
+            : headImagesRef.current.neutral;
+
+          if (headImg && headImg.complete && headImg.naturalWidth > 0) {
+            // Micro-hochement naturel calé sur l'intonation de la voix (max ±1.2px)
+            const headBobY = smoothAmp > 0.04 ? Math.sin(now * 0.014) * (smoothAmp * 1.1) : Math.sin(now * 0.0018) * 0.35;
+
+            // Zone exacte de la tête (mesurée sur master_wwtbam_hech_base.jpg : x=46.8..53.6%, y=25.0..39.6%)
+            const cx = cw * 0.502;
+            const cy = ch * 0.326 + headBobY;
+            const rx = cw * 0.035;
+            const ry = ch * 0.074;
+
+            ctx.save();
+            // Découpe ovale douce autour de la tête Pixar HD (aucune couture visible)
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Dessiner la portion exacte de la keyframe 100 % nette à sa position exacte
+            ctx.drawImage(headImg, 0, headBobY, cw, ch);
+
+            // --- CLIGNEMENT NATUREL DES YEUX (coordonnées exactes : 49.45% et 50.95%, y=33.4%) ---
+            if (now >= nextBlinkAt) {
+              blinkEndAt = now + 125;
+              nextBlinkAt = now + 3100 + Math.random() * 2200;
+            }
+            if (now < blinkEndAt) {
+              const eyeY = ch * 0.334 + headBobY;
+              const eyeRx = cw * 0.0062;
+              const eyeRy = ch * 0.0055;
+              ctx.fillStyle = '#c88263';
+              ctx.beginPath();
+              ctx.ellipse(cw * 0.4945, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+              ctx.ellipse(cw * 0.5095, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+              ctx.fill();
+              // Trait fin de cils fermés
+              ctx.strokeStyle = '#3a2218';
+              ctx.lineWidth = Math.max(1, cw * 0.0012);
+              ctx.beginPath();
+              ctx.moveTo(cw * 0.489, eyeY + 0.5);
+              ctx.lineTo(cw * 0.500, eyeY + 0.5);
+              ctx.moveTo(cw * 0.504, eyeY + 0.5);
+              ctx.lineTo(cw * 0.515, eyeY + 0.5);
+              ctx.stroke();
+            }
+
+            // --- LIP-SYNC PIXAR TEMPS RÉEL 60 FPS (coordonnées exactes : x=50.2%, y=36.65%) ---
+            if (smoothAmp > 0.035) {
+              const openRatio = Math.min(1.0, (smoothAmp - 0.03) * 1.45);
+              const mouthX = cw * 0.502;
+              const mouthY = ch * 0.3665 + headBobY;
+              const mouthW = cw * (0.0072 + openRatio * 0.0028);
+              const mouthH = ch * (0.0022 + openRatio * 0.0095);
+
+              // 1. Masquer très légèrement l'ancienne ligne de bouche fermée avec la teinte peau
+              ctx.fillStyle = '#d38a68';
+              ctx.beginPath();
+              ctx.ellipse(mouthX, mouthY + mouthH * 0.15, mouthW * 1.15, mouthH * 0.95, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // 2. Cavité buccale sombre (intérieur bouche Pixar)
+              ctx.fillStyle = '#47181a';
+              ctx.beginPath();
+              ctx.ellipse(mouthX, mouthY + mouthH * 0.25, mouthW, mouthH, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // 3. Dents supérieures blanches subtiles quand la bouche s'ouvre
+              if (openRatio > 0.22) {
+                ctx.fillStyle = '#f6f0e8';
+                ctx.beginPath();
+                ctx.ellipse(mouthX, mouthY - mouthH * 0.22, mouthW * 0.78, Math.max(0.8, mouthH * 0.34), 0, 0, Math.PI);
+                ctx.fill();
+              }
+
+              // 4. Lèvre inférieure rosée qui suit le mouvement de la mâchoire
+              ctx.strokeStyle = '#c47258';
+              ctx.lineWidth = Math.max(1.2, ch * 0.0028);
+              ctx.beginPath();
+              ctx.arc(mouthX, mouthY + mouthH * 0.15, mouthW * 0.92, 0.18 * Math.PI, 0.82 * Math.PI);
+              ctx.stroke();
+            }
+
+            ctx.restore();
+          }
+        }
+      }
+
+      if (vid && vid.playbackRate !== 1.0) {
+        vid.playbackRate = 1.0;
+      }
+
+      rafId = requestAnimationFrame(renderFaceAndSync);
     };
 
-    animateThree();
-
-    const handleResize = () => {
-      if (!container || !renderer) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
-      renderer.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
-      pTexture.dispose();
-      beamGeo.dispose();
-      beamMatL.dispose();
-      beamMatR.dispose();
-    };
-  }, [reaction, mouseOffset]);
-
-  const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMouseOffset({ x, y });
-  };
+    rafId = requestAnimationFrame(renderFaceAndSync);
+    return () => cancelAnimationFrame(rafId);
+  }, [reaction, currentVideo, currentQuestionIdx]);
 
   return (
-    <div 
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
+    <div
       className="w-full h-full relative select-none overflow-hidden bg-slate-950 flex items-center justify-center"
       style={{ minHeight: '320px' }}
     >
-      {/* Fond de décor de studio étendu (exactement l'esthétique maître validée) */}
+      {/* Fond de décor de studio étendu strictement fixe (zéro mouvement) */}
       <img
         src={getAssetPath('/images/storyboard/master_wwtbam_hech_base.jpg')}
         alt="Studio WWTBAM HECh"
-        className="absolute inset-0 w-full h-full object-cover filter blur-md brightness-[0.45] opacity-85 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover filter blur-md brightness-[0.42] opacity-85 pointer-events-none"
       />
 
       {/* =========================================================================
-          1. MOTEUR VIDÉO BROADCAST WAN 2.1 (CAMÉRA TRÉPIED FIXE + CROSSFADE + SYNC VOCALE)
+          SCÈNE 16:9 VERROUILLÉE SUR TRÉPIED FIXE (VIDÉO 1080P + VISAGE PIXAR HD LIP-SYNC)
           ========================================================================= */}
-      <div 
-        className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none"
-      >
-        {/* Vidéo sortante en fondu enchaîné (zéro flash noir lors du changement de plan) */}
+      <div className="relative h-full aspect-video max-w-full flex items-center justify-center pointer-events-none">
+        {/* Vidéo sortante en fondu enchaîné (zéro flash noir) */}
         {prevVideo && isTransitioning && (
           <video
             src={prevVideo}
             autoPlay
             muted
             playsInline
-            className="absolute h-full w-auto max-w-full object-contain filter saturate-[1.06] contrast-[1.04] opacity-100 transition-opacity duration-300"
+            className="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-300"
           />
         )}
 
+        {/* Vidéo 1080p principale (corps, mains, public animé, vrai logo HECh net) */}
         <video
           ref={videoRef}
           key={currentVideo}
@@ -395,9 +322,9 @@ export default function GameShow3D({
           loop
           muted
           playsInline
-          className={`relative z-10 h-full w-auto max-w-full object-contain filter saturate-[1.06] contrast-[1.04] drop-shadow-[0_15px_40px_rgba(0,0,0,0.85)] transition-opacity duration-300 ${isTransitioning ? 'opacity-95' : 'opacity-100'}`}
+          className={`relative z-10 w-full h-full object-cover drop-shadow-[0_15px_40px_rgba(0,0,0,0.85)] transition-opacity duration-300 ${isTransitioning ? 'opacity-95' : 'opacity-100'}`}
           onError={(e) => {
-            console.warn("[GameShow3D] Plan en cours de rendu, fallback propre vers plan01 :", e);
+            console.warn("[GameShow3D] Fallback propre vers plan01 :", e);
             const fallback = getAssetPath('/videos/wwtbam/plan01_presentation.mp4');
             if (currentVideo !== fallback) {
               switchVideoSmoothly(fallback);
@@ -405,38 +332,26 @@ export default function GameShow3D({
           }}
         />
 
-        {/* Vignette studio uniforme (luminosité et colorimétrie strictement constantes sur tous les plans) */}
-        <div 
-          className="absolute inset-0 pointer-events-none z-10"
-          style={{
-            background: 'radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.04) 0%, transparent 65%)'
-          }}
+        {/* Calque Canvas 2D HD parfaitement aligné 1:1 sur le 16:9 : Visage Pixar HD net + Lip-Sync 60 FPS */}
+        <canvas
+          ref={faceCanvasRef}
+          className="absolute inset-0 w-full h-full z-20 pointer-events-none"
         />
       </div>
 
       {/* =========================================================================
-          2. CALQUE THREE.JS TEMPS RÉEL (PROJECTEURS STUDIO VOLUMÉTRIQUES & POUSSIÈRE)
+          BADGES STUDIO BROADCAST & INDICATEURS
           ========================================================================= */}
-      <canvas 
-        ref={canvasRef} 
-        className="absolute inset-0 w-full h-full pointer-events-none z-[20]"
-      />
-
-      {/* =========================================================================
-          3. BADGES STUDIO BROADCAST & INDICATEURS
-          ========================================================================= */}
-      {/* Badge En Direct */}
       <div className="absolute top-3 left-4 z-30 flex items-center gap-2 bg-slate-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-amber-500/40 shadow-xl pointer-events-none">
         <span className="relative flex h-2.5 w-2.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
         </span>
         <span className="text-[11px] font-outfit font-black tracking-wider text-amber-300 uppercase">
-          En Direct · Plateau Pixar HECh (Wan 2.1)
+          En Direct · Plateau Pixar HECh
         </span>
       </div>
 
-      {/* Badge Réaction Bonne Réponse / Victoire */}
       {(reaction === 'correct' || reaction === 'victory') && (
         <div className="absolute top-3 right-4 z-30 flex items-center gap-2 bg-emerald-950/90 backdrop-blur-md px-4 py-2 rounded-full border border-emerald-500/50 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-none">
           <Trophy className="w-4 h-4 text-emerald-400 animate-bounce" />
@@ -446,7 +361,6 @@ export default function GameShow3D({
         </div>
       )}
 
-      {/* Badge Réaction Erreur */}
       {reaction === 'wrong' && (
         <div className="absolute top-3 right-4 z-30 flex items-center gap-2 bg-rose-950/90 backdrop-blur-md px-4 py-2 rounded-full border border-rose-500/50 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-none">
           <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />

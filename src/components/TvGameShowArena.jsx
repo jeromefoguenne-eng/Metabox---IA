@@ -747,6 +747,7 @@ function TvGameShowArenaContent({
     setTimeout(() => {
       if (isCorrect) {
         setReaction('correct');
+        sounds.stopSuspense();
         const isBigTier = currentIdx === 2 || currentIdx === 6 || currentIdx === 9;
         if (isBigTier) {
           sounds.playBigOvation();
@@ -755,12 +756,12 @@ function TvGameShowArenaContent({
         }
         sounds.playSuccess();
         
-        // Laisser exploser les applaudissements du public 450ms avant le commentaire humain du présentateur
+        // Laisser le public applaudir pleinement pendant 1.35s avant le commentaire d'Henri
         sounds.scheduleTimeout(() => {
           sounds.playVoice('feedback_correct_millionaire', () => {
             setReaction('focus');
           });
-        }, 450);
+        }, 1350);
         
         const earned = showType === 'concours' ? 12 : (currentQ.rewardEcts || 6);
         setScoreEcts(prev => prev + earned);
@@ -801,13 +802,16 @@ function TvGameShowArenaContent({
         }
       } else {
         setReaction('wrong');
+        sounds.stopSuspense();
         sounds.playBuzzer();
         sounds.playGroan();
 
-        // Laisser entendre la déception collective du public 550ms avant la réaction empathique humaine
+        // Laisser résonner le grand "Ohhh..." collectif du public pendant 1.55s avant la réaction d'Henri
         sounds.scheduleTimeout(() => {
-          sounds.playVoice('feedback_wrong_millionaire');
-        }, 550);
+          sounds.playVoice('feedback_wrong_millionaire', () => {
+            setReaction('focus');
+          });
+        }, 1550);
 
         if (showType === 'millionnaire') {
           setIsGameLost(true);

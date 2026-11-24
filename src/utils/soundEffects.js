@@ -390,7 +390,8 @@ class SoundManager {
 
   playBuzzer() {
     if (this.muted) return;
-    const audio = this.playAudioFile('/audio/sfx/buzzer.mp3', 0.85);
+    // Buzzer volontairement discret (0.35) pour ne jamais couvrir le grand "Ohhh" du public
+    const audio = this.playAudioFile('/audio/sfx/buzzer.mp3', 0.35);
     if (!audio) {
       this.playSynthBuzzer();
     }
@@ -398,7 +399,8 @@ class SoundManager {
 
   playSuccess() {
     if (this.muted) return;
-    const audio = this.playAudioFile('/audio/sfx/correct_jingle.mp3', 0.8);
+    // Jingle discret (0.45) pour laisser les applaudissements du public dominer au premier plan
+    const audio = this.playAudioFile('/audio/sfx/correct_jingle.mp3', 0.45);
     if (!audio) {
       this.playSynthSuccess();
     }
