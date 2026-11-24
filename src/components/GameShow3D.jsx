@@ -193,11 +193,11 @@ export default function GameShow3D({
             // Micro-hochement naturel calé sur l'intonation de la voix (max ±1.2px)
             const headBobY = smoothAmp > 0.04 ? Math.sin(now * 0.014) * (smoothAmp * 1.1) : Math.sin(now * 0.0018) * 0.35;
 
-            // Zone exacte de la tête (mesurée sur master_wwtbam_hech_base.jpg : x=46.8..53.6%, y=25.0..39.6%)
+            // Zone exacte de la tête + couronne de cheveux (couvre 100 % des cheveux sans aucun halo)
             const cx = cw * 0.502;
-            const cy = ch * 0.326 + headBobY;
-            const rx = cw * 0.035;
-            const ry = ch * 0.074;
+            const cy = ch * 0.316 + headBobY;
+            const rx = cw * 0.040;
+            const ry = ch * 0.088;
 
             ctx.save();
             // Découpe ovale douce autour de la tête Pixar HD (aucune couture visible)
