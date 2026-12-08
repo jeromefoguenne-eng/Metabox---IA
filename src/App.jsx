@@ -171,14 +171,7 @@ export default function App() {
 
       {/* Top Application Header */}
       <Header
-        activeTileId={activeTileId}
         onSelectTile={handleSelectTileWithSound}
-        completedTiles={completedTiles}
-        completedQuizzes={completedQuizzes}
-        userXp={userXp}
-        userLevel={userLevel}
-        onOpenTrophies={() => setIsTrophiesOpen(true)}
-        onPlayIntro={() => setShowIntro(true)}
       />
 
       {/* Barre de navigation horizontale compacte (présente uniquement lorsqu'on explore une tuile) */}
@@ -197,7 +190,7 @@ export default function App() {
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-700 transition shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>← Dashboard des Quêtes</span>
+              <span>Retour à l'accueil</span>
             </motion.button>
 
             {/* Sélecteur de Tuiles Rapide Horizontal */}
@@ -250,11 +243,6 @@ export default function App() {
               >
                 <BentoGrid
                   onSelectTile={(tileId) => handleSelectTileWithSound(tileId)}
-                  completedTiles={completedTiles}
-                  userXp={userXp}
-                  userLevel={userLevel}
-                  levelTitle={getLevelTitle(userLevel)}
-                  unlockedBadges={unlockedBadges}
                 />
               </motion.div>
             ) : activeTileId === 'tile-ia' ? (
@@ -266,7 +254,7 @@ export default function App() {
                 transition={{ duration: 0.3 }}
                 className="w-full space-y-6"
               >
-                <SareAiModulesView onAddXp={addXp} />
+                <SareAiModulesView />
               </motion.div>
             ) : (
               <motion.div

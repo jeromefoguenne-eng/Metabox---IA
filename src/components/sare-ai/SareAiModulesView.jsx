@@ -59,12 +59,7 @@ export default function SareAiModulesView({ onAddXp }) {
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [checkedSituations, setCheckedSituations] = useState({});
 
-  // Progression & Carnet IA persistés en localStorage
-  const [completedModules, setCompletedModules] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('sare_ai_completed_modules') || '[]');
-    } catch { return []; }
-  });
+  // Carnet IA persisté en localStorage (parcours 100 % à la carte, sans scores ni niveaux)
   const [savedTools, setSavedTools] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('sare_ai_saved_tools') || '[]');
@@ -77,10 +72,6 @@ export default function SareAiModulesView({ onAddXp }) {
   });
 
   useEffect(() => {
-    localStorage.setItem('sare_ai_completed_modules', JSON.stringify(completedModules));
-  }, [completedModules]);
-
-  useEffect(() => {
     localStorage.setItem('sare_ai_saved_tools', JSON.stringify(savedTools));
   }, [savedTools]);
 
@@ -89,7 +80,6 @@ export default function SareAiModulesView({ onAddXp }) {
   }, [savedPrompts]);
 
   const activeModule = SARE_AI_MODULES.find((m) => m.id === selectedModuleId);
-  const readyModules = SARE_AI_MODULES.filter((m) => m.status === 'ready');
   const currentFilterObj = URGENCY_FILTERS.find((f) => f.id === activeFilter) || URGENCY_FILTERS[0];
   const visibleModules = SARE_AI_MODULES.filter((m) => currentFilterObj.moduleIds.includes(m.id));
 
@@ -114,11 +104,8 @@ export default function SareAiModulesView({ onAddXp }) {
     );
   };
 
-  const handleCompleteChallenge = (modId) => {
-    if (!completedModules.includes(modId)) {
-      setCompletedModules((prev) => [...prev, modId]);
-      if (typeof onAddXp === 'function') onAddXp(150);
-    }
+  const handleCompleteChallenge = () => {
+    // Parcours libre à la carte : aucun score ni XP forcé
   };
 
   const containerCls = darkMode
@@ -202,7 +189,7 @@ export default function SareAiModulesView({ onAddXp }) {
             exit={{ opacity: 0, y: -12 }}
             className="space-y-6"
           >
-            {/* Bandeau d'accueil bienveillant + jauge de progression */}
+            {/* Bandeau d'accueil bienveillant — 100 % à la carte */}
             <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
               darkMode
                 ? 'bg-gradient-to-r from-indigo-950/70 to-slate-800 border-indigo-800/50'
@@ -213,25 +200,19 @@ export default function SareAiModulesView({ onAddXp }) {
                   Sur quoi bloques-tu aujourd'hui ?
                 </h2>
                 <p className={`text-sm ${mutedCls}`}>
-                  Choisis directement la difficulté que tu rencontres en ce moment. Chaque module suit <strong>5 étapes simples</strong> (5 à 10 min) avec des <strong>outils gratuits</strong>, des <strong>prompts prêts à copier</strong> et un <strong>petit défi pratique</strong>.
+                  C'est <strong>100 % à la carte</strong> : choisis uniquement la difficulté que tu rencontres en ce moment, sans score ni obligation de tout faire. Chaque module propose <strong>5 étapes concrètes</strong>, des <strong>outils gratuits</strong> et des <strong>prompts prêts à copier</strong>.
                 </p>
               </div>
-              <div className={`p-4 rounded-2xl border min-w-[220px] shrink-0 ${cardCls}`}>
-                <div className="flex items-center justify-between text-xs font-bold mb-2">
-                  <span>Tes défis relevés</span>
-                  <span className="text-indigo-500">{completedModules.length} / {readyModules.length}</span>
+              <div className={`px-4 py-3.5 rounded-2xl border max-w-xs shrink-0 flex items-start gap-3 ${cardCls}`}>
+                <Compass className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+                <div className="text-xs leading-relaxed">
+                  <div className="font-extrabold text-indigo-600 dark:text-indigo-400 mb-0.5">
+                    Libre et à ton rythme
+                  </div>
+                  <span className={mutedCls}>
+                    Pioche tes outils et prompts préférés pour les garder dans <strong>Mon Carnet IA</strong>.
+                  </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
-                    style={{ width: `${Math.round((completedModules.length / Math.max(1, readyModules.length)) * 100)}%` }}
-                  />
-                </div>
-                <p className={`text-[11px] mt-2 ${mutedCls}`}>
-                  {completedModules.length === readyModules.length
-                    ? '🏆 Bravo ! Tous les modules disponibles sont validés !'
-                    : 'Débloque un badge à la fin de chaque module !'}
-                </p>
               </div>
             </div>
 
@@ -260,59 +241,68 @@ export default function SareAiModulesView({ onAddXp }) {
               })}
             </div>
 
-            {/* Grille des 8 Thématiques */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {/* Grille des 8 Thématiques avec illustrations dédiées */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
               {visibleModules.map((mod) => {
                 const style = ACCENT_STYLES[mod.accent] || ACCENT_STYLES.indigo;
                 const isReady = mod.status === 'ready';
-                const isDone = completedModules.includes(mod.id);
                 return (
                   <motion.div
                     key={mod.id}
-                    whileHover={isReady ? { y: -4 } : {}}
+                    whileHover={isReady ? { y: -5 } : {}}
                     onClick={() => openModule(mod)}
-                    className={`rounded-2xl border border-t-4 p-5 flex flex-col justify-between transition shadow-2xs ${style.ring} ${cardCls} ${
-                      isReady ? 'cursor-pointer hover:shadow-md' : 'opacity-75 cursor-default'
+                    className={`group rounded-2xl border border-t-4 overflow-hidden flex flex-col justify-between transition shadow-2xs ${style.ring} ${cardCls} ${
+                      isReady ? 'cursor-pointer hover:shadow-lg' : 'opacity-85 cursor-default'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className={`w-7 h-7 rounded-xl text-white font-black text-xs flex items-center justify-center ${style.num}`}>
+                      {/* Illustration 16:9 dédiée à la difficulté */}
+                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        {mod.image && (
+                          <img
+                            src={mod.image}
+                            alt={mod.shortTitle}
+                            loading="lazy"
+                            className={`w-full h-full object-cover transition-transform duration-500 ${
+                              isReady ? 'group-hover:scale-105' : 'grayscale-[25%]'
+                            }`}
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                        <span className={`absolute top-3 left-3 w-7 h-7 rounded-xl text-white font-black text-xs flex items-center justify-center shadow-md ${style.num}`}>
                           {mod.id}
                         </span>
-                        {isDone ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
-                            <CheckCircle2 className="w-3 h-3" /> Validé
-                          </span>
-                        ) : isReady ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400">
-                            <Clock className="w-3 h-3" /> {mod.duration}
+                        {isReady ? (
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-slate-800 shadow-xs backdrop-blur-xs">
+                            <Clock className="w-3 h-3 text-indigo-600" /> {mod.duration}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 text-white backdrop-blur-xs">
                             <Lock className="w-3 h-3" /> Par {mod.owner} · Bientôt
                           </span>
                         )}
                       </div>
 
-                      <h3 className="font-bold text-sm leading-snug mb-2">
-                        {mod.problemTitle}
-                      </h3>
-                      <p className={`text-xs leading-relaxed ${mutedCls}`}>
-                        {mod.summary}
-                      </p>
+                      <div className="p-5 pb-3">
+                        <h3 className="font-bold text-sm leading-snug mb-2">
+                          {mod.problemTitle}
+                        </h3>
+                        <p className={`text-xs leading-relaxed ${mutedCls}`}>
+                          {mod.summary}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-indigo-500">
-                        🏅 {mod.badgeName}
+                    <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
+                      <span className={`text-[11px] font-semibold ${mutedCls}`}>
+                        {mod.shortTitle}
                       </span>
                       {isReady ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-                          Ouvrir <ArrowRight className="w-3.5 h-3.5" />
+                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
+                          Ouvrir <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                         </span>
                       ) : (
-                        <span className="text-[11px] italic text-slate-400">En préparation</span>
+                        <span className="text-[11px] italic text-slate-400 shrink-0">En préparation</span>
                       )}
                     </div>
                   </motion.div>
@@ -351,17 +341,26 @@ export default function SareAiModulesView({ onAddXp }) {
               </div>
             </div>
 
-            {/* Titre problème */}
-            <div className={`p-5 rounded-2xl border ${cardCls}`}>
-              <h2 className="text-lg sm:text-xl font-['Outfit'] font-black">
-                {activeModule.problemTitle}
-              </h2>
-              {/* Conseil du SARE */}
-              <div className={`mt-3 p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${
-                darkMode ? 'bg-amber-950/40 border border-amber-800/50 text-amber-200' : 'bg-amber-50 border border-amber-200 text-amber-900'
-              }`}>
-                <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <span><strong>Conseil du SARE :</strong> {activeModule.sareTip}</span>
+            {/* Titre problème + vignette illustrée */}
+            <div className={`p-5 rounded-2xl border flex flex-col md:flex-row items-start md:items-center gap-5 ${cardCls}`}>
+              {activeModule.image && (
+                <img
+                  src={activeModule.image}
+                  alt={activeModule.shortTitle}
+                  className="w-full md:w-44 aspect-[16/9] rounded-xl object-cover shrink-0 border border-slate-200/60 dark:border-slate-700 shadow-2xs"
+                />
+              )}
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg sm:text-xl font-['Outfit'] font-black">
+                  {activeModule.problemTitle}
+                </h2>
+                {/* Conseil du SARE */}
+                <div className={`mt-3 p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${
+                  darkMode ? 'bg-amber-950/40 border border-amber-800/50 text-amber-200' : 'bg-amber-50 border border-amber-200 text-amber-900'
+                }`}>
+                  <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <span><strong>Conseil du SARE :</strong> {activeModule.sareTip}</span>
+                </div>
               </div>
             </div>
 

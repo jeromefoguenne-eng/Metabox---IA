@@ -67,9 +67,9 @@ function MatchIaChallenge({ darkMode, onComplete }) {
     return (
       <ChallengeSuccessCard
         darkMode={darkMode}
-        title={`Bravo ! Score : ${score}/${scenarios.length}`}
-        message="Tu sais désormais choisir la bonne IA gratuite selon ton besoin étudiant !"
-        onRestart={() => { setIdx(0); setPicked(null); setScore(0); setDone(false); }}
+        title="Entraînement terminé !"
+        message="Tu connais maintenant les réflexes clés pour choisir la bonne IA gratuite selon ton besoin étudiant."
+        onRestart={() => { setIdx(0); setPicked(null); setDone(false); }}
       />
     );
   }
@@ -78,7 +78,7 @@ function MatchIaChallenge({ darkMode, onComplete }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between text-xs font-bold text-indigo-500">
         <span>Situation {idx + 1} / {scenarios.length}</span>
-        <span>Score : {score}</span>
+        <span>Entraînement libre</span>
       </div>
       <div className={`p-4 rounded-2xl border font-bold text-sm sm:text-base ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-indigo-50/60 border-indigo-200 text-slate-800'}`}>
         « {cur.q} »
@@ -558,7 +558,7 @@ function CrashTestCritiqueChallenge({ darkMode, onComplete }) {
               allLightsCorrect ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
             }`}>
               {allLightsCorrect
-                ? "🏆 100 % juste ! Tu maîtrises la méthode V.E.R.I.F., le RGPD et la sobriété numérique. Badge « Esprit Critique IA » débloqué !"
+                ? "Bravo ! Tu maîtrises la méthode V.E.R.I.F., le RGPD et la sobriété numérique."
                 : "💡 Indice : Flashcards sur son cours = 🟢 Vert · 30 images inutiles = 🟠 Sobriété écologique · Rendre sans vérifier/déclarer = 🔴 Rouge."}
             </div>
           )}

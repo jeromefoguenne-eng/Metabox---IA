@@ -213,52 +213,32 @@ export default function BentoGrid({
             </div>
 
             <h1 className="font-['Outfit'] text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-              Écosystème des <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-indigo-200 to-fuchsia-300">8 Quêtes Métabox</span>
+              Écosystème des <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-indigo-200 to-fuchsia-300">8 Modules Métabox</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-              Accédez directement à vos 8 modules interactifs pour maîtriser la méthodologie, la rigueur académique et l'esprit critique face à l'IA.
+              Pioche librement dans les ressources adaptées à tes besoins du moment : méthodologie, rédaction, organisation et utilisation responsable de l'IA.
             </p>
           </div>
 
-          {/* Gamification Card Compacte & Dynamique */}
-          <div className="w-full lg:w-auto shrink-0 bg-white/10 backdrop-blur-xl border border-white/15 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row lg:flex-col gap-4 shadow-lg min-w-[280px]">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-black shadow-md">
-                  <Zap className="w-6 h-6 fill-current" />
+          {/* Carte Parcours à la carte (sans scores ni niveaux) */}
+          <div className="w-full lg:w-auto shrink-0 bg-white/10 backdrop-blur-xl border border-white/15 p-4 sm:p-5 rounded-2xl flex flex-col gap-2.5 shadow-lg max-w-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-400 flex items-center justify-center text-slate-950 font-black shadow-md shrink-0">
+                <Compass className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  100 % à la carte
                 </div>
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                    Niveau {userLevel}
-                  </div>
-                  <div className="font-['Outfit'] text-sm sm:text-base font-black text-white leading-tight">
-                    {levelTitle}
-                  </div>
+                <div className="font-['Outfit'] text-sm sm:text-base font-black text-white leading-tight">
+                  À ton rythme, selon tes besoins
                 </div>
               </div>
-
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 font-mono text-xs font-bold">
-                <Flame className="w-3.5 h-3.5 text-orange-400 fill-current animate-bounce" />
-                <span>{streakDays}j série</span>
-              </div>
             </div>
-
-            {/* Barre de progression XP */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-slate-300 font-medium">Progression Niveau</span>
-                <span className="text-amber-300 font-bold">{userXp} / {userLevel * 250} XP</span>
-              </div>
-              <div className="w-full bg-slate-800/80 h-2.5 rounded-full overflow-hidden border border-white/10 p-0.5">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${currentLevelProgress}%` }}
-                  transition={{ duration: 0.8, ease: "easeOut" }}
-                  className="bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-400 h-full rounded-full shadow-xs"
-                />
-              </div>
-            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Aucun score ni obligation de tout parcourir : ouvre directement le module qui correspond à la difficulté que tu rencontres aujourd'hui.
+            </p>
           </div>
 
         </div>
@@ -272,11 +252,9 @@ export default function BentoGrid({
             </span>
 
             {[
-              { id: 'all', label: 'Toutes les Quêtes', count: 8 },
+              { id: 'all', label: 'Tous les modules', count: 8 },
               { id: 'methodo', label: 'Axe Méthodologie', count: 4 },
               { id: 'digital', label: 'Axe Numérique & IA', count: 4 },
-              { id: 'completed', label: 'Quêtes Validées', count: completedTiles.length }
-
             ].map(f => (
               <motion.button
                 key={f.id}
@@ -319,7 +297,7 @@ export default function BentoGrid({
 
           <div className="text-xs text-indigo-300/80 font-medium hidden sm:flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{completedTiles.length} sur 8 quêtes complétées</span>
+            <span>Accès libre · Sans compte ni score</span>
           </div>
         </div>
       </motion.div>
@@ -378,7 +356,7 @@ export default function BentoGrid({
                 <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-black/20 rounded-full blur-xl pointer-events-none" />
 
                 <div>
-                  {/* Ligne Supérieure : Badges & XP */}
+                  {/* Ligne Supérieure : Numéro & Catégorie */}
                   <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
                     <div className="flex items-center gap-2">
                       <span className="font-['Outfit'] font-black text-xs px-3 py-1 rounded-full bg-white text-slate-900 shadow-md">
@@ -387,11 +365,6 @@ export default function BentoGrid({
                       <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${theme.badgeBg}`}>
                         {tile.badge}
                       </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/20 shadow-xs">
-                      <Zap className="w-3.5 h-3.5 text-yellow-300 fill-current" />
-                      <span>+{tile.xp} XP</span>
                     </div>
                   </div>
 
@@ -419,23 +392,17 @@ export default function BentoGrid({
                   </div>
                 </div>
 
-                {/* Pied de Carte : Statut & Bouton Interactif */}
+                {/* Pied de Carte : Accès libre & Bouton Interactif */}
                 <div className="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between gap-3 mt-auto">
                   <div className="flex items-center gap-2">
-                    {isDone ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-500 text-white shadow-md border border-emerald-300/40">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Quête Validée
-                      </span>
-                    ) : (
-                      <span className="text-xs font-medium text-white/80 flex items-center gap-1.5">
-                        <span className={`w-2.5 h-2.5 rounded-full ${theme.accentDot} animate-pulse`} />
-                        À explorer
-                      </span>
-                    )}
+                    <span className="text-xs font-medium text-white/80 flex items-center gap-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-full ${theme.accentDot}`} />
+                      À la carte
+                    </span>
                   </div>
 
                   <div className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs ${theme.btnBg} transition-all duration-300 group-hover:translate-x-1 group-hover:shadow-lg`}>
-                    <span>{tile.isNew ? 'Lancer le Lab IA' : 'Accéder au module'}</span>
+                    <span>{tile.isNew ? 'Ouvrir les modules IA' : 'Accéder au module'}</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </div>
@@ -453,7 +420,7 @@ export default function BentoGrid({
         className="text-center py-4 text-xs text-slate-500 flex items-center justify-center gap-2 font-medium"
       >
         <Sparkles className="w-4 h-4 text-indigo-500" />
-        <span>Chaque quête complétée vous rapporte des points d'expérience et débloque des trophées officiels HECh.</span>
+        <span>Ressources pédagogiques à la carte · Service d'Aide à la Réussite (HECh).</span>
       </motion.div>
 
     </div>

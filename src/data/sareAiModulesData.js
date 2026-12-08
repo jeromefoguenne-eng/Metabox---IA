@@ -28,6 +28,7 @@ export const SARE_AI_MODULES = [
   {
     id: 1,
     slug: 'synthese-syllabus',
+    image: '/images/sare-ai/theme_1_synthese.jpg',
     status: 'coming_soon',
     owner: 'Valérie',
     duration: '8 min',
@@ -40,6 +41,7 @@ export const SARE_AI_MODULES = [
   {
     id: 2,
     slug: 'comprendre-cours',
+    image: '/images/sare-ai/theme_2_comprendre.jpg',
     status: 'coming_soon',
     owner: 'Valérie',
     duration: '8 min',
@@ -52,6 +54,7 @@ export const SARE_AI_MODULES = [
   {
     id: 3,
     slug: 'memoriser-par-coeur',
+    image: '/images/sare-ai/theme_3_memoriser.jpg',
     status: 'coming_soon',
     owner: 'Valérie',
     duration: '8 min',
@@ -68,6 +71,7 @@ export const SARE_AI_MODULES = [
   {
     id: 4,
     slug: 'choisir-ia',
+    image: '/images/sare-ai/theme_4_choisir_ia.jpg',
     status: 'ready',
     duration: '7 min',
     accent: 'purple',
@@ -187,6 +191,7 @@ export const SARE_AI_MODULES = [
   {
     id: 5,
     slug: 'realiser-recherches',
+    image: '/images/sare-ai/theme_5_recherches.jpg',
     status: 'ready',
     duration: '8 min',
     accent: 'orange',
@@ -296,6 +301,7 @@ export const SARE_AI_MODULES = [
   {
     id: 6,
     slug: 'organiser-temps',
+    image: '/images/sare-ai/theme_6_temps.jpg',
     status: 'ready',
     duration: '8 min',
     accent: 'emerald',
@@ -397,6 +403,7 @@ export const SARE_AI_MODULES = [
   {
     id: 7,
     slug: 'realiser-travaux',
+    image: '/images/sare-ai/theme_7_travaux.jpg',
     status: 'ready',
     duration: '9 min',
     accent: 'rose',
@@ -506,6 +513,7 @@ export const SARE_AI_MODULES = [
   {
     id: 8,
     slug: 'evaluer-enjeux',
+    image: '/images/sare-ai/theme_8_evaluer_ia.jpg',
     status: 'ready',
     duration: '10 min',
     accent: 'indigo',

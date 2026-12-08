@@ -2,28 +2,17 @@ import { getAssetPath } from "../utils/assetPath";
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Trophy, 
   Volume2, 
-  VolumeX, 
-  Zap, 
-  Flame 
+  VolumeX,
+  Compass
 } from 'lucide-react';
 import { METABOX_INFO } from '../data/metaboxData';
 import { sounds } from '../utils/soundEffects';
 
 export default function Header({ 
-  activeTileId, 
   onSelectTile, 
-  completedTiles = [], 
-  completedQuizzes = [],
-  userXp = 0,
-  userLevel = 1,
-  totalQuizzes = 4,
-  onOpenTrophies,
-  onPlayIntro
 }) {
   const [isMuted, setIsMuted] = useState(() => sounds.isMuted());
-  const completionPercentage = Math.round(((completedTiles.length + completedQuizzes.length) / (8 + totalQuizzes)) * 100);
 
   const handleToggleSound = () => {
     const next = sounds.toggleMute();
@@ -59,21 +48,25 @@ export default function Header({
               {METABOX_INFO.title}
             </h1>
             <p className="text-xs text-slate-500 hidden md:block mt-0.5 font-medium">
-              Dispositif d'Aide à la Réussite
+              Service d'Aide à la Réussite (SARE) · Ressources à la carte
             </p>
           </div>
         </motion.div>
 
-        {/* Right side Gamification & Sounds */}
+        {/* Right side — Accès libre & Son */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold">
+            <Compass className="w-3.5 h-3.5" />
+            <span>Parcours à la carte</span>
+          </div>
+
           {/* Sound Mute / Unmute Toggle */}
           <motion.button
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.92 }}
             onClick={handleToggleSound}
             title={isMuted ? "Activer les sons interactifs" : "Couper les sons"}
-            className={`p-2.5 rounded-xl border transition-all duration-200 ${
+            className={`p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
               isMuted 
                 ? 'bg-slate-100 border-slate-200 text-slate-400 hover:text-slate-600' 
                 : 'bg-indigo-50 border-indigo-200 text-indigo-600 hover:bg-indigo-100 shadow-xs'
@@ -81,60 +74,6 @@ export default function Header({
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </motion.button>
-
-          {/* XP & Level Badge avec Effet Vivant */}
-          <motion.div 
-            whileHover={{ scale: 1.04, y: -1 }}
-            className="flex items-center gap-2.5 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200/90 px-3.5 py-2 rounded-xl shadow-xs cursor-default"
-          >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-500 to-orange-400 text-white flex items-center justify-center shadow-xs">
-              <Zap className="w-4 h-4 fill-current animate-bounce" style={{ animationDuration: '2s' }} />
-            </div>
-            <div className="flex flex-col text-left leading-none">
-              <span className="text-[9px] font-extrabold text-amber-800 uppercase tracking-wider flex items-center gap-1">
-                <span>Niv. {userLevel}</span>
-                <Flame className="w-2.5 h-2.5 text-orange-500 fill-current inline" />
-              </span>
-              <span className="text-xs sm:text-sm font-black text-amber-950 font-mono mt-0.5">{userXp} XP</span>
-            </div>
-          </motion.div>
-
-          {/* Trophies Button avec Animation Wiggle */}
-          {onOpenTrophies && (
-            <motion.button
-              whileHover={{ scale: 1.08, rotate: [0, -5, 5, 0] }}
-              whileTap={{ scale: 0.92 }}
-              onClick={() => {
-                sounds.playPop();
-                onOpenTrophies();
-              }}
-              title="Consulter vos trophées débloqués"
-              className="p-2.5 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/80 text-amber-700 transition-all shadow-xs"
-            >
-              <Trophy className="w-4 h-4" />
-            </motion.button>
-          )}
-
-          {/* Global Completion Progress avec Animation Douce */}
-          <div className="hidden xl:flex items-center gap-3 bg-slate-50 border border-slate-200/90 px-4 py-2 rounded-xl shadow-2xs">
-            <div className="text-right">
-              <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Progression</div>
-              <div className="text-xs font-bold text-slate-800">
-                {completedTiles.length}/8 quêtes
-              </div>
-            </div>
-            <div className="w-20 bg-slate-200 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-300/40">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min(100, completionPercentage)}%` }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="bg-gradient-to-r from-sky-400 via-indigo-500 to-fuchsia-500 h-full rounded-full shadow-xs"
-              />
-            </div>
-            <span className="text-xs font-black text-indigo-700 font-mono">
-              {completionPercentage}%
-            </span>
-          </div>
         </div>
 
       </div>
