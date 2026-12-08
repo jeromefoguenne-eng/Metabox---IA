@@ -203,14 +203,25 @@ export default function SareAiModulesView({ onAddXp }) {
                   C'est <strong>100 % à la carte</strong> : choisis uniquement la difficulté que tu rencontres en ce moment, sans score ni obligation de tout faire. Chaque module propose <strong>5 étapes concrètes</strong>, des <strong>outils gratuits</strong> et des <strong>prompts prêts à copier</strong>.
                 </p>
               </div>
-              <div className={`px-4 py-3.5 rounded-2xl border max-w-xs shrink-0 flex items-start gap-3 ${cardCls}`}>
-                <Compass className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+              <div className={`px-4 py-3.5 rounded-2xl border max-w-xs shrink-0 flex items-center gap-3 ${cardCls}`}>
+                <div className="flex -space-x-3 shrink-0">
+                  <img
+                    src="/images/sare-ai/avatar_fille_pixar.jpg"
+                    alt="Étudiante SARE"
+                    className="w-11 h-11 rounded-full object-cover ring-2 ring-white dark:ring-slate-800 shadow-xs"
+                  />
+                  <img
+                    src="/images/sare-ai/avatar_garcon_pixar.jpg"
+                    alt="Étudiant SARE"
+                    className="w-11 h-11 rounded-full object-cover ring-2 ring-white dark:ring-slate-800 shadow-xs"
+                  />
+                </div>
                 <div className="text-xs leading-relaxed">
                   <div className="font-extrabold text-indigo-600 dark:text-indigo-400 mb-0.5">
                     Libre et à ton rythme
                   </div>
                   <span className={mutedCls}>
-                    Pioche tes outils et prompts préférés pour les garder dans <strong>Mon Carnet IA</strong>.
+                    Pioche tes outils et prompts préférés dans <strong>Mon Carnet IA</strong>.
                   </span>
                 </div>
               </div>
