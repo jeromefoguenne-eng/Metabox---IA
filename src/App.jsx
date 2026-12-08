@@ -25,7 +25,7 @@ import confetti from 'canvas-confetti';
 import Header from './components/Header';
 import BentoGrid from './components/BentoGrid';
 import TileDetails from './components/TileDetails';
-import AiLabView from './components/AiLabView';
+import SareAiModulesView from './components/sare-ai/SareAiModulesView';
 import TrophiesModal from './components/TrophiesModal';
 import IntroVideoGenerique from './components/IntroVideoGenerique';
 import { TILES, METABOX_INFO, BADGES_LIST } from './data/metaboxData';
@@ -266,7 +266,7 @@ export default function App() {
                 transition={{ duration: 0.3 }}
                 className="w-full space-y-6"
               >
-                <AiLabView />
+                <SareAiModulesView onAddXp={addXp} />
               </motion.div>
             ) : (
               <motion.div
