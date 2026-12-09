@@ -30,6 +30,8 @@ import SareAiChallenges from './SareAiChallenges';
 import MyAiNotebookDrawer from './MyAiNotebookDrawer';
 import AiVendingMachine from './AiVendingMachine';
 import AiSpeedDatingTinder from './AiSpeedDatingTinder';
+import TfeAiTeamChallenge from './TfeAiTeamChallenge';
+import PromptingMethodsLab from './PromptingMethodsLab';
 import { sounds } from '../../utils/soundEffects';
 
 const FILTER_ICONS = { LayoutGrid, Flame, FileText, Compass };
@@ -60,6 +62,7 @@ export default function SareAiModulesView({ onAddXp }) {
   const [dysMode, setDysMode] = useState(false);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [checkedSituations, setCheckedSituations] = useState({});
+  const [module4Step5Tab, setModule4Step5Tab] = useState('tinder'); // 'tinder' | 'tfe'
 
   // Carnet IA persisté en localStorage (parcours 100 % à la carte, sans scores ni niveaux)
   const [savedTools, setSavedTools] = useState(() => {
@@ -595,14 +598,33 @@ export default function SareAiModulesView({ onAddXp }) {
 
                 {/* ÉTAPE 4 : COMMENT LUI DEMANDER ? */}
                 {activeStep === 4 && (
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <h3 className="text-lg font-bold">{activeModule.step4.headline}</h3>
-                    <InteractivePromptBuilder
-                      step4={activeModule.step4}
-                      darkMode={darkMode}
-                      savedPrompts={savedPrompts}
-                      onToggleSavePrompt={handleToggleSavePrompt}
-                    />
+                    {activeModule.id === 4 ? (
+                      <>
+                        <PromptingMethodsLab
+                          darkMode={darkMode}
+                          savedPrompts={savedPrompts}
+                          onToggleSavePrompt={handleToggleSavePrompt}
+                        />
+                        <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
+                          <h4 className="text-base font-bold">Comparateur rapide & Prompt à trous</h4>
+                          <InteractivePromptBuilder
+                            step4={activeModule.step4}
+                            darkMode={darkMode}
+                            savedPrompts={savedPrompts}
+                            onToggleSavePrompt={handleToggleSavePrompt}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <InteractivePromptBuilder
+                        step4={activeModule.step4}
+                        darkMode={darkMode}
+                        savedPrompts={savedPrompts}
+                        onToggleSavePrompt={handleToggleSavePrompt}
+                      />
+                    )}
                   </div>
                 )}
 
@@ -614,11 +636,49 @@ export default function SareAiModulesView({ onAddXp }) {
                       <p className={`text-xs sm:text-sm ${mutedCls}`}>{activeModule.step5.subtitle}</p>
                     </div>
                     {activeModule.id === 4 ? (
-                      <AiSpeedDatingTinder
-                        darkMode={darkMode}
-                        savedTools={savedTools}
-                        onToggleSaveTool={handleToggleSaveTool}
-                      />
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => { sounds.playPop(); setModule4Step5Tab('tinder'); }}
+                            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+                              module4Step5Tab === 'tinder'
+                                ? 'bg-rose-500 border-rose-500 text-white shadow-sm'
+                                : darkMode
+                                ? 'bg-slate-800 border-slate-700 text-slate-200'
+                                : 'bg-white border-slate-200 text-slate-700 hover:border-rose-300'
+                            }`}
+                          >
+                            💘 Le Tinder des IA (15 LLM)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { sounds.playPop(); setModule4Step5Tab('tfe'); }}
+                            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border cursor-pointer transition ${
+                              module4Step5Tab === 'tfe'
+                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                                : darkMode
+                                ? 'bg-slate-800 border-slate-700 text-slate-200'
+                                : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
+                            }`}
+                          >
+                            🎓 Opération TFE : Mon Équipe de 5 IA
+                          </button>
+                        </div>
+
+                        {module4Step5Tab === 'tinder' ? (
+                          <AiSpeedDatingTinder
+                            darkMode={darkMode}
+                            savedTools={savedTools}
+                            onToggleSaveTool={handleToggleSaveTool}
+                          />
+                        ) : (
+                          <TfeAiTeamChallenge
+                            darkMode={darkMode}
+                            onSavePromptToNotebook={handleToggleSavePrompt}
+                          />
+                        )}
+                      </div>
                     ) : (
                       <SareAiChallenges
                         challengeId={activeModule.step5.challengeId}
