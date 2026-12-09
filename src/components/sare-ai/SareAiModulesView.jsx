@@ -29,6 +29,7 @@ import InteractivePromptBuilder from './InteractivePromptBuilder';
 import SareAiChallenges from './SareAiChallenges';
 import MyAiNotebookDrawer from './MyAiNotebookDrawer';
 import AiVendingMachine from './AiVendingMachine';
+import AiSpeedDatingTinder from './AiSpeedDatingTinder';
 import { sounds } from '../../utils/soundEffects';
 
 const FILTER_ICONS = { LayoutGrid, Flame, FileText, Compass };
@@ -612,11 +613,19 @@ export default function SareAiModulesView({ onAddXp }) {
                       <h3 className="text-lg font-bold">{activeModule.step5.title}</h3>
                       <p className={`text-xs sm:text-sm ${mutedCls}`}>{activeModule.step5.subtitle}</p>
                     </div>
-                    <SareAiChallenges
-                      challengeId={activeModule.step5.challengeId}
-                      darkMode={darkMode}
-                      onComplete={() => handleCompleteChallenge(activeModule.id)}
-                    />
+                    {activeModule.id === 4 ? (
+                      <AiSpeedDatingTinder
+                        darkMode={darkMode}
+                        savedTools={savedTools}
+                        onToggleSaveTool={handleToggleSaveTool}
+                      />
+                    ) : (
+                      <SareAiChallenges
+                        challengeId={activeModule.step5.challengeId}
+                        darkMode={darkMode}
+                        onComplete={() => handleCompleteChallenge(activeModule.id)}
+                      />
+                    )}
                   </div>
                 )}
               </motion.div>

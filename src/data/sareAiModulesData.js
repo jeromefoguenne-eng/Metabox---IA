@@ -125,8 +125,8 @@ export const SARE_AI_MODULES = [
     },
     step5: {
       challengeId: 'match-ia',
-      title: "Défi pratique : Le Speed-Dating des IA (« C'est un Match ! »)",
-      subtitle: '5 situations concrètes de toutes les filières HECh : associe chaque besoin au meilleur LLM gratuit ou inclus !',
+      title: "Le Tinder / Speed-Dating des IA (« C'est un Match ! »)",
+      subtitle: '6 missions transversales HECh & 15 profils gratuits (ChatGPT, Claude, Gemini, Euria, Copilot, DeepSeek, Qwen, Mistral, Z.ai, Meta/Muse, Manus, Lumo, Perplexity, Grok, NotebookLM) !',
     },
   },
 
