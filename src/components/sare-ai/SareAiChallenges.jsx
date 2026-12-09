@@ -4,33 +4,39 @@ import confetti from 'canvas-confetti';
 import { sounds } from '../../utils/soundEffects';
 
 // =========================================================================
-// DÉFI 4 : LE MATCH DES IA (6 situations express)
+// DÉFI 4 : LE SPEED-DATING DES IA (« C'est un Match ! » — 5 situations HECh)
 // =========================================================================
 function MatchIaChallenge({ darkMode, onComplete }) {
   const scenarios = [
     {
-      q: "Je veux réviser uniquement à partir de mon syllabus PDF de 80 pages, sans que l'IA n'invente des infos hors cours.",
-      options: ['NotebookLM', 'Perplexity', 'Canva', 'LanguageTool'],
+      q: "Je dois relire et améliorer mon rapport de stage (en entreprise, en clinique ou en institution) qui contient des informations confidentielles.",
+      options: ['Microsoft Copilot (HECh 365) / Euria', 'DeepSeek', 'Kimi', 'Perplexity'],
+      answer: 'Microsoft Copilot (HECh 365) / Euria',
+      why: "💚 C'est un Match RGPD ! Ton compte HECh 365 inclut Microsoft Copilot (données protégées) et Euria (Suisse, Infomaniak) garantit la confidentialité sans entraînement sur tes textes. Évite les outils hors UE pour des données de stage !",
+    },
+    {
+      q: "J'ai pris en photo un schéma complexe au tableau (agronomie, économie ou sciences) et je veux que l'IA l'analyse et me l'explique étape par étape.",
+      options: ['Gemini (Google)', 'NotebookLM', 'Perplexity', 'Euria'],
+      answer: 'Gemini (Google)',
+      why: "💚 C'est un Match Multimodal ! Gemini excelle gratuitement pour lire des photos de notes manuscrites, décrypter des schémas/images et même générer des visuels.",
+    },
+    {
+      q: "Je bloque sur un exercice de statistiques, une démonstration de maths ou un script informatique (sans aucune donnée privée) et je veux une aide gratuite très poussée.",
+      options: ['Claude / DeepSeek (gratuit)', 'NotebookLM', 'Perplexity', 'Euria'],
+      answer: 'Claude / DeepSeek (gratuit)',
+      why: "💚 C'est un Match Sciences & Code ! Claude est redoutable pour le code et les graphiques interactifs, et DeepSeek / Qwen offrent un raisonnement mathématique gratuit très puissant (parfait tant qu'il n'y a aucune donnée personnelle).",
+    },
+    {
+      q: "Je veux réviser uniquement à partir de mon syllabus PDF de 90 pages (droit, comptabilité, biologie…) sans que l'IA n'invente des infos hors cours.",
+      options: ['NotebookLM', 'ChatGPT', 'DeepSeek', 'Gemini'],
       answer: 'NotebookLM',
-      why: "NotebookLM travaille exclusivement sur TES propres fichiers importés : c'est l'outil idéal pour rester 100 % fidèle au cours du prof.",
+      why: "💚 C'est un Match Syllabus ! NotebookLM travaille exclusivement sur TES propres PDF importés et peut même créer un podcast audio de révision 100 % fidèle au cours.",
     },
     {
-      q: "Je dois trouver 3 chiffres récents (2025–2026) sur l'emploi en Belgique avec les liens cliquables des sources.",
-      options: ['NotebookLM', 'Perplexity', 'Goblin.tools', 'Napkin AI'],
+      q: "Je cherche 3 chiffres récents (2025–2026) sur l'économie belge ou la transition agricole avec les liens cliquables des sources officielles.",
+      options: ['Perplexity', 'NotebookLM', 'ChatGPT', 'DeepSeek'],
       answer: 'Perplexity',
-      why: "Perplexity interroge le web en direct et affiche des sources numérotées et cliquables pour vérifier chaque donnée.",
-    },
-    {
-      q: "Je veux faire relire mon brouillon de 2 pages en français nuancé et obtenir des pistes pour améliorer ma structure.",
-      options: ['Claude', 'Goblin.tools', 'Google Scholar', 'Canva'],
-      answer: 'Claude',
-      why: "Claude est reconnu pour sa finesse rédactionnelle en français et sa capacité à analyser de longs textes avec nuance.",
-    },
-    {
-      q: "Je cherche une IA européenne, gratuite et rapide en français, plus respectueuse du RGPD.",
-      options: ['Le Chat (Mistral)', 'Napkin AI', 'Consensus', 'Gamma'],
-      answer: 'Le Chat (Mistral)',
-      why: "Mistral AI est une entreprise européenne (française) proposant un assistant rapide, gratuit et très à l'aise en français.",
+      why: "💚 C'est un Match Sources ! Perplexity explore le web en temps réel et affiche des numéros de sources cliquables derrière chaque phrase pour tout vérifier.",
     },
   ];
 

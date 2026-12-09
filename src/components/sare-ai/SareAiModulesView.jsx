@@ -28,6 +28,7 @@ import { SARE_AI_MODULES, URGENCY_FILTERS, VERIF_CHECKLIST } from '../../data/sa
 import InteractivePromptBuilder from './InteractivePromptBuilder';
 import SareAiChallenges from './SareAiChallenges';
 import MyAiNotebookDrawer from './MyAiNotebookDrawer';
+import AiVendingMachine from './AiVendingMachine';
 import { sounds } from '../../utils/soundEffects';
 
 const FILTER_ICONS = { LayoutGrid, Flame, FileText, Compass };
@@ -515,10 +516,17 @@ export default function SareAiModulesView({ onAddXp }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-lg font-bold">{activeModule.step3.headline}</h3>
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        ✨ Versions gratuites privilégiées
+                        ✨ 100 % versions gratuites & incluses HECh
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeModule.id === 4 ? (
+                      <AiVendingMachine
+                        darkMode={darkMode}
+                        savedTools={savedTools}
+                        onToggleSaveTool={handleToggleSaveTool}
+                      />
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {activeModule.step3.tools.map((tool) => {
                         const isSaved = savedTools.some((t) => t.id === tool.id);
                         return (
@@ -579,7 +587,8 @@ export default function SareAiModulesView({ onAddXp }) {
                           </div>
                         );
                       })}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
