@@ -24,11 +24,10 @@ import {
 import confetti from 'canvas-confetti';
 import Header from './components/Header';
 import BentoGrid from './components/BentoGrid';
-import TileDetails from './components/TileDetails';
+import MoodlePortalSectionView from './components/moodle/MoodlePortalSectionView';
 import SareAiModulesView from './components/sare-ai/SareAiModulesView';
-import TrophiesModal from './components/TrophiesModal';
 import IntroVideoGenerique from './components/IntroVideoGenerique';
-import { TILES, METABOX_INFO, BADGES_LIST } from './data/metaboxData';
+import { MOODLE_PORTAL_SECTIONS } from './data/moodleMirrorData';
 import { sounds } from './utils/soundEffects';
 
 const ICONS = {
@@ -160,7 +159,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const activeTile = TILES.find(t => t.id === activeTileId);
+  const activeMoodleSection = MOODLE_PORTAL_SECTIONS.find((s) => s.id === activeTileId);
+  const NAV_ITEMS = [
+    ...MOODLE_PORTAL_SECTIONS.map((s) => ({ id: s.id, short: `${s.roman}. ${s.title.split(':')[0].replace('Partie ', '').trim()}` })),
+    { id: 'tile-ia', short: '✨ Module IA' },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-['Lexend'] selection:bg-indigo-500/20 selection:text-indigo-800">
@@ -193,36 +196,34 @@ export default function App() {
               <span>Retour à l'accueil</span>
             </motion.button>
 
-            {/* Sélecteur de Tuiles Rapide Horizontal */}
+            {/* Sélecteur de Parties Rapide Horizontal (fidèle Table des Matières + IA) */}
             <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
-              {TILES.map((tile) => {
-                const isActive = activeTileId === tile.id;
-                const isCompleted = completedTiles.includes(tile.id);
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeTileId === item.id;
                 return (
                   <motion.button
-                    key={tile.id}
-                    whileHover={{ scale: 1.06 }}
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => handleSelectTileWithSound(tile.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
+                    key={item.id}
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => handleSelectTileWithSound(item.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                     }`}
                   >
-                    <span>T{tile.number}</span>
-                    {isCompleted && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    )}
+                    <span>{item.short}</span>
                   </motion.button>
                 );
               })}
             </div>
 
-            {/* Badge Titre Actif */}
+            {/* Badge Section Active */}
             <div className="hidden md:flex items-center gap-2 text-xs font-bold text-slate-500 shrink-0">
               <span className="text-slate-400">En cours :</span>
-              <span className="text-indigo-600 truncate max-w-[200px]">{activeTile?.title || 'Lab IA'}</span>
+              <span className="text-indigo-600 truncate max-w-[220px]">
+                {activeMoodleSection ? activeMoodleSection.title : "L'IA au service de ma réussite"}
+              </span>
             </div>
           </div>
         </motion.div>
@@ -258,32 +259,19 @@ export default function App() {
               </motion.div>
             ) : (
               <motion.div
-                key={`tile-${activeTileId}`}
+                key={`moodle-${activeTileId}`}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.3 }}
                 className="w-full"
               >
-                <TileDetails
-                  tile={activeTile}
-                  isCompleted={completedTiles.includes(activeTileId)}
-                  onMarkComplete={handleToggleTileCompletion}
-                  onLaunchQuiz={handleQuizComplete}
-                  onBackToDashboard={() => handleSelectTileWithSound('dashboard')}
-                />
+                <MoodlePortalSectionView section={activeMoodleSection} />
               </motion.div>
             )}
           </AnimatePresence>
         </main>
       </div>
-
-      {/* Trophies Modal */}
-      <TrophiesModal
-        isOpen={isTrophiesOpen}
-        onClose={() => setIsTrophiesOpen(false)}
-        unlockedBadges={unlockedBadges}
-      />
 
       {/* Footer Clair & Épuré avec Logo Officiel HECh */}
       <footer className="mt-auto border-t border-slate-200 bg-white py-8 text-xs sm:text-sm text-slate-500">
