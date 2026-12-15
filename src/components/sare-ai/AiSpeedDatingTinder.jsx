@@ -28,9 +28,14 @@ import { sounds } from '../../utils/soundEffects';
 function getActivePixarPlanId(mission, currentProfile, feedback) {
   if (feedback?.type === 'match') return 'plan04_match_joie';
   if (feedback?.type === 'miss' || feedback?.type === 'passed_good') return 'plan05_miss_humour';
-  if (currentProfile?.id === 'gemini') return 'plan09_react_gemini';
+  if (currentProfile?.id === 'copilot-hech') return 'plan07_react_copilot';
+  if (['euria', 'lumo', 'mistral'].includes(currentProfile?.id)) return 'plan08_react_suisse_rgpd';
+  if (['gemini', 'muse-meta'].includes(currentProfile?.id)) return 'plan09_react_gemini';
+  if (currentProfile?.id === 'notebooklm') return 'plan10_react_notebooklm';
   if (currentProfile?.id === 'claude') return 'plan11_react_claude';
+  if (currentProfile?.id === 'chatgpt') return 'plan12_react_chatgpt';
   if (['deepseek', 'qwen', 'zai'].includes(currentProfile?.id)) return 'plan13_react_maths_hors_ue';
+  if (['perplexity', 'grok', 'manus'].includes(currentProfile?.id)) return 'plan14_react_detective_web';
   if (mission?.avatar?.includes('garcon')) return 'plan03_garcon_curieux';
   return 'plan02_fille_curieuse';
 }

@@ -92,6 +92,26 @@ PLANS = [
         "seed": 41006,
     },
     {
+        "id": "plan07_react_copilot",
+        "image": "plan07_react_copilot.jpg",
+        "prompt": (
+            "Masterpiece 3D Disney Pixar animation, locked tripod camera, completely static cafe background, "
+            "the friendly glowing blue holographic robot hovers cheerfully above the chair, winking warmly as its radiant "
+            "emerald-green protective shield aura pulses gently around the floating blank documents, crisp sharp focus."
+        ),
+        "seed": 41007,
+    },
+    {
+        "id": "plan08_react_suisse_rgpd",
+        "image": "plan08_react_suisse_rgpd.jpg",
+        "prompt": (
+            "Masterpiece 3D Disney Pixar animation, locked tripod camera, completely static cafe background, "
+            "the calm emerald-green and white holographic robot hovers peacefully above the chair, gently holding its glowing green leaf "
+            "as golden eco-friendly sparkles drift upward around the golden privacy padlock, crisp sharp focus."
+        ),
+        "seed": 41008,
+    },
+    {
         "id": "plan09_react_gemini",
         "image": "plan09_react_gemini.jpg",
         "prompt": (
@@ -101,6 +121,16 @@ PLANS = [
             "crisp sharp focus, smooth floating motion."
         ),
         "seed": 41009,
+    },
+    {
+        "id": "plan10_react_notebooklm",
+        "image": "plan10_react_notebooklm.jpg",
+        "prompt": (
+            "Masterpiece 3D Disney Pixar animation, locked tripod camera, completely static cafe background, "
+            "the studious indigo holographic librarian robot wearing round glasses hovers cheerfully above the chair, "
+            "opening the glowing book as holographic headphones and luminous musical soundwaves float upward, crisp sharp focus."
+        ),
+        "seed": 41010,
     },
     {
         "id": "plan11_react_claude",
@@ -114,6 +144,16 @@ PLANS = [
         "seed": 41011,
     },
     {
+        "id": "plan12_react_chatgpt",
+        "image": "plan12_react_chatgpt.jpg",
+        "prompt": (
+            "Masterpiece 3D Disney Pixar animation, locked tripod camera, completely static cafe background, "
+            "the energetic turquoise holographic robot hovers happily above the chair holding its glowing microphone "
+            "as cheerful concentric soundwaves pulse rhythmically outward, crisp sharp focus, smooth motion."
+        ),
+        "seed": 41012,
+    },
+    {
         "id": "plan13_react_maths_hors_ue",
         "image": "plan13_react_maths_hors_ue.jpg",
         "prompt": (
@@ -123,6 +163,16 @@ PLANS = [
             "crisp sharp focus, smooth charming animation."
         ),
         "seed": 41013,
+    },
+    {
+        "id": "plan14_react_detective_web",
+        "image": "plan14_react_detective_web.jpg",
+        "prompt": (
+            "Masterpiece 3D Disney Pixar animation, locked tripod camera, completely static cafe background, "
+            "the sharp cyan holographic detective robot in its tiny futuristic cap hovers smoothly above the chair, "
+            "raising its glowing golden magnifying glass as green verified checkmark badges shimmer gently, crisp sharp focus."
+        ),
+        "seed": 41014,
     },
 ]
 
