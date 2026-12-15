@@ -14,7 +14,7 @@ import urllib.request
 COMFY_URL = "http://127.0.0.1:8188"
 COMFY_INPUT = r"E:\ComfyUI\input"
 COMFY_OUTPUT = r"E:\ComfyUI\output"
-FFMPEG_EXE = r"E:\ComfyUI\venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win64-v4.2.2.exe"
+FFMPEG_EXE = "ffmpeg"
 
 KEYFRAMES_DIR = r"C:\Users\TrendingPC\.gemini\antigravity\scratch\Metabox---IA\public\images\tinder-keyframes"
 VIDEOS_OUT_DIR = r"C:\Users\TrendingPC\.gemini\antigravity\scratch\Metabox---IA\public\videos\tinder-pixar"
@@ -178,7 +178,7 @@ def build_workflow(image_name, prompt, prefix, seed):
                 "clip_vision_output": ["6", 0],
                 "width": 832,
                 "height": 480,
-                "length": 49,
+                "length": 33,
                 "batch_size": 1,
             },
             "class_type": "WanImageToVideo",
