@@ -32,6 +32,9 @@ import AiVendingMachine from './AiVendingMachine';
 import AiSpeedDatingTinder from './AiSpeedDatingTinder';
 import TfeAiTeamChallenge from './TfeAiTeamChallenge';
 import PromptingMethodsLab from './PromptingMethodsLab';
+import ResearchFunnelLab from './ResearchFunnelLab';
+import ResearchEquationBuilder from './ResearchEquationBuilder';
+import DetectiveSourcesGame from './DetectiveSourcesGame';
 import { sounds } from '../../utils/soundEffects';
 
 const FILTER_ICONS = { LayoutGrid, Flame, FileText, Compass };
@@ -529,6 +532,12 @@ export default function SareAiModulesView({ onAddXp }) {
                         savedTools={savedTools}
                         onToggleSaveTool={handleToggleSaveTool}
                       />
+                    ) : activeModule.id === 5 ? (
+                      <ResearchFunnelLab
+                        darkMode={darkMode}
+                        savedTools={savedTools}
+                        onToggleSaveTool={handleToggleSaveTool}
+                      />
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {activeModule.step3.tools.map((tool) => {
@@ -617,6 +626,23 @@ export default function SareAiModulesView({ onAddXp }) {
                           />
                         </div>
                       </>
+                    ) : activeModule.id === 5 ? (
+                      <>
+                        <ResearchEquationBuilder
+                          darkMode={darkMode}
+                          savedPrompts={savedPrompts}
+                          onToggleSavePrompt={handleToggleSavePrompt}
+                        />
+                        <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
+                          <h4 className="text-base font-bold">Comparateur Avant / Après</h4>
+                          <InteractivePromptBuilder
+                            step4={activeModule.step4}
+                            darkMode={darkMode}
+                            savedPrompts={savedPrompts}
+                            onToggleSavePrompt={handleToggleSavePrompt}
+                          />
+                        </div>
+                      </>
                     ) : (
                       <InteractivePromptBuilder
                         step4={activeModule.step4}
@@ -679,6 +705,11 @@ export default function SareAiModulesView({ onAddXp }) {
                           />
                         )}
                       </div>
+                    ) : activeModule.id === 5 ? (
+                      <DetectiveSourcesGame
+                        darkMode={darkMode}
+                        onSavePromptToNotebook={handleToggleSavePrompt}
+                      />
                     ) : (
                       <SareAiChallenges
                         challengeId={activeModule.step5.challengeId}
