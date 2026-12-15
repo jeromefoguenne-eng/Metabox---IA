@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import PixarScenePlayer from './PixarScenePlayer';
 import { sounds } from '../../utils/soundEffects';
 
 const TFE_STAGES = [
@@ -159,12 +160,11 @@ export default function TfeAiTeamChallenge({ darkMode, onSavePromptToNotebook })
           darkMode ? 'bg-emerald-950/30 border-emerald-600/70' : 'bg-emerald-50/80 border-emerald-300'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex -space-x-3 shrink-0">
-            <img src="/images/sare-ai/avatar_fille_pixar.jpg" alt="Étudiante" className="w-14 h-14 rounded-2xl object-cover ring-2 ring-white shadow-sm" />
-            <img src="/images/sare-ai/avatar_garcon_pixar.jpg" alt="Étudiant" className="w-14 h-14 rounded-2xl object-cover ring-2 ring-white shadow-sm" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-5 aspect-video rounded-2xl overflow-hidden border border-emerald-300/60 shadow-sm bg-slate-900">
+            <PixarScenePlayer planId="plan06_tfe_victoire" alt="Victoire Équipe TFE 3D Pixar" />
           </div>
-          <div>
+          <div className="md:col-span-7 space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-emerald-600 dark:text-emerald-400">
               <GraduationCap className="w-4 h-4" /> Équipe TFE au complet !
             </div>

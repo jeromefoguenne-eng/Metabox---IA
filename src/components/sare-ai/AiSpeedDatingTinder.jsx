@@ -22,7 +22,18 @@ import {
   SPEED_DATING_MISSIONS,
   DATING_FILTERS,
 } from '../../data/aiSpeedDatingData';
+import PixarScenePlayer from './PixarScenePlayer';
 import { sounds } from '../../utils/soundEffects';
+
+function getActivePixarPlanId(mission, currentProfile, feedback) {
+  if (feedback?.type === 'match') return 'plan04_match_joie';
+  if (feedback?.type === 'miss' || feedback?.type === 'passed_good') return 'plan05_miss_humour';
+  if (currentProfile?.id === 'gemini') return 'plan09_react_gemini';
+  if (currentProfile?.id === 'claude') return 'plan11_react_claude';
+  if (['deepseek', 'qwen', 'zai'].includes(currentProfile?.id)) return 'plan13_react_maths_hors_ue';
+  if (mission?.avatar?.includes('garcon')) return 'plan03_garcon_curieux';
+  return 'plan02_fille_curieuse';
+}
 
 export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggleSaveTool }) {
   const [mode, setMode] = useState('play'); // 'play' | 'explore'
@@ -220,37 +231,49 @@ export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggl
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* COLONNE GAUCHE : AVATAR PIXAR + LA MISSION DU JOUR */}
-            <div className={`lg:col-span-5 rounded-2xl border p-5 space-y-4 ${cardBg}`}>
-              <div className="flex items-center gap-3.5">
-                <img
-                  src={mission.avatar}
-                  alt="Étudiant HECh"
-                  className="w-16 h-16 rounded-2xl object-cover ring-2 ring-indigo-500/30 shadow-sm shrink-0"
+            {/* COLONNE GAUCHE : SCÈNE VIDÉO 3D PIXAR + LA MISSION DU JOUR */}
+            <div className={`lg:col-span-5 rounded-2xl border overflow-hidden ${cardBg}`}>
+              <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
+                <PixarScenePlayer
+                  planId={getActivePixarPlanId(mission, currentProfile, feedback)}
+                  alt={`Scène 3D Pixar — ${mission.studentLabel}`}
                 />
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 mb-1">
-                    Mission à la carte · {missionIdx + 1}/{SPEED_DATING_MISSIONS.length}
-                  </span>
-                  <h5 className="font-['Outfit'] font-black text-base">{mission.studentLabel}</h5>
-                </div>
-              </div>
-
-              <div
-                className={`p-4 rounded-2xl border text-sm leading-relaxed font-medium ${
-                  darkMode
-                    ? 'bg-indigo-950/35 border-indigo-800/60 text-indigo-100'
-                    : 'bg-indigo-50/70 border-indigo-200 text-slate-800'
-                }`}
-              >
-                {mission.situation}
-              </div>
-
-              <div className={`text-xs flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800 ${mutedCls}`}>
-                <span>Prétendant à ta table :</span>
-                <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
-                  {candidateIdx + 1} / {mission.candidates.length}
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-xs">
+                  🎬 Scène 3D Pixar · Mission {missionIdx + 1}/{SPEED_DATING_MISSIONS.length}
                 </span>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={mission.avatar}
+                    alt="Étudiant HECh"
+                    className="w-12 h-12 rounded-xl object-cover ring-2 ring-indigo-500/30 shadow-sm shrink-0"
+                  />
+                  <div>
+                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 mb-0.5">
+                      À la carte · Sans score
+                    </span>
+                    <h5 className="font-['Outfit'] font-black text-base">{mission.studentLabel}</h5>
+                  </div>
+                </div>
+
+                <div
+                  className={`p-4 rounded-2xl border text-sm leading-relaxed font-medium ${
+                    darkMode
+                      ? 'bg-indigo-950/35 border-indigo-800/60 text-indigo-100'
+                      : 'bg-indigo-50/70 border-indigo-200 text-slate-800'
+                  }`}
+                >
+                  {mission.situation}
+                </div>
+
+                <div className={`text-xs flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800 ${mutedCls}`}>
+                  <span>Prétendant à ta table :</span>
+                  <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
+                    {candidateIdx + 1} / {mission.candidates.length}
+                  </span>
+                </div>
               </div>
             </div>
 
