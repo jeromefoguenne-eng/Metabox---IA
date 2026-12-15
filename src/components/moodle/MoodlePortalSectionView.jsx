@@ -12,7 +12,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import MoodleExerciseRunner from './MoodleExerciseRunner';
+import MoodleH5pClozeRunner from './MoodleH5pClozeRunner';
 import TvGameShowArena from '../TvGameShowArena';
+import { ORTHO_H5P_EXERCISES } from '../../data/orthoH5pData';
 import { sounds } from '../../utils/soundEffects';
 
 export default function MoodlePortalSectionView({ section }) {
@@ -151,6 +153,18 @@ export default function MoodlePortalSectionView({ section }) {
                 }
 
                 if (block.type === 'h5p_practice') {
+                  const modMatch = (block.moodleUrl || '').match(/module-(\d+)/);
+                  const h5pId = modMatch ? modMatch[1] : null;
+                  const h5pExercise = h5pId ? ORTHO_H5P_EXERCISES[h5pId] : null;
+                  if (h5pExercise) {
+                    return (
+                      <MoodleH5pClozeRunner
+                        key={bIdx}
+                        exercise={h5pExercise}
+                        moodleUrl={block.moodleUrl}
+                      />
+                    );
+                  }
                   return (
                     <div
                       key={bIdx}
