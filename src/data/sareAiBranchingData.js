@@ -140,7 +140,7 @@ export const BRANCHING_MODULES = {
             whyInteresting: "La Haute École Charlemagne (HECh) met à disposition de chaque étudiant une licence Microsoft 365 qui donne accès à une version professionnelle protégée de Copilot : tant que le bouclier vert (compte @hech.be) est actif, tes prompts et documents restent dans l'espace de l'école et ne servent JAMAIS à entraîner l'IA.",
             whyNotInteresting: "Attention : si tu oublies de te connecter avec ton adresse @hech.be (et passes sur un compte privé Hotmail/Outlook), tu perds cette protection ! De plus, par réflexe professionnel, anonymise toujours les noms réels de personnes ou d'entreprises.",
             links: [
-              { label: 'Ouvrir Microsoft Copilot (Compte @hech.be)', url: 'https://m365.cloud.microsoft/chat' },
+              { label: 'Ouvrir Microsoft Copilot (Compte @hech.be)', url: 'https://m365.cloud.microsoft/chat', toolId: 'tool-copilot-hech' },
             ],
           },
           {
@@ -150,8 +150,8 @@ export const BRANCHING_MODULES = {
             whyInteresting: "Euria (développé par l'hébergeur suisse Infomaniak) est un outil remarquable pour le RGPD : tes données sont traitées exclusivement en Suisse (sous protection du RGPD et de la très stricte loi suisse nLPD), ne sont JAMAIS réutilisées pour entraîner l'IA, fonctionnent sur des serveurs 100 % énergies renouvelables et proposent même un mode éphémère sans historique. Lumo (Proton, Suisse) ajoute un chiffrement zéro-accès.",
             whyNotInteresting: "Ces outils suisses sont plus sobres sur les fonctions multimodales avancées (pas de génération vidéo ou de lecture complexe de schémas comme Gemini), Lumo applique un quota gratuit sur les très longues sessions, et il reste toujours prudent d'anonymiser les données ultra-sensibles (secret médical ou judiciaire).",
             links: [
-              { label: 'Ouvrir Euria (Infomaniak · Suisse)', url: 'https://www.infomaniak.com/fr/euria' },
-              { label: 'Ouvrir Lumo (Proton · Suisse)', url: 'https://lumo.proton.me/' },
+              { label: 'Ouvrir Euria (Infomaniak · Suisse)', url: 'https://www.infomaniak.com/fr/euria', toolId: 'tool-euria' },
+              { label: 'Ouvrir Lumo (Proton · Suisse)', url: 'https://lumo.proton.me/', toolId: 'tool-lumo' },
             ],
           },
           {

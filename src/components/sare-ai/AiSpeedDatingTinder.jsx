@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Zap,
   Flag,
+  BookOpen,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -23,6 +24,7 @@ import {
   DATING_FILTERS,
 } from '../../data/aiSpeedDatingData';
 import PixarScenePlayer from './PixarScenePlayer';
+import ToolTutorialModal from './ToolTutorialModal';
 import { sounds } from '../../utils/soundEffects';
 
 function getActivePixarPlanId(mission, currentProfile, feedback) {
@@ -55,6 +57,7 @@ export default function AiSpeedDatingTinder({
   const [feedback, setFeedback] = useState(null); // { type: 'match' | 'miss' | 'passed_good', text, profile }
   const [exploreFilter, setExploreFilter] = useState('all');
   const [openRgpdId, setOpenRgpdId] = useState(null);
+  const [tutorialTool, setTutorialTool] = useState(null);
 
   const mission = SPEED_DATING_MISSIONS[missionIdx];
   const candidateId = mission.candidates[candidateIdx];
@@ -346,6 +349,23 @@ export default function AiSpeedDatingTinder({
                           </a>
                           <button
                             type="button"
+                            onClick={() => {
+                              sounds.playPop();
+                              setTutorialTool({
+                                id: `tool-${feedback.profile.id}`,
+                                name: feedback.profile.name,
+                                pricing: feedback.profile.pricing,
+                                strength: feedback.profile.talent,
+                                limit: feedback.profile.redFlag,
+                                url: feedback.profile.url,
+                              });
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-slate-800 border border-indigo-300 text-indigo-700 dark:text-indigo-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" /> Mode d’emploi
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleSaveProfile(feedback.profile)}
                             className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-slate-800 border border-emerald-400 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                           >
@@ -606,6 +626,16 @@ export default function AiSpeedDatingTinder({
             })}
           </div>
         </div>
+      )}
+      {/* Modale Fiche Outil & Tutoriel pas-à-pas */}
+      {tutorialTool && (
+        <ToolTutorialModal
+          tool={tutorialTool}
+          onClose={() => setTutorialTool(null)}
+          darkMode={darkMode}
+          isSaved={savedTools.some((t) => t.id === tutorialTool.id)}
+          onToggleSaveTool={onToggleSaveTool}
+        />
       )}
     </div>
   );

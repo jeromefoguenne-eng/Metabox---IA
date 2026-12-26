@@ -13,11 +13,14 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  BookOpen,
 } from 'lucide-react';
 import AiSpeedDatingTinder from './AiSpeedDatingTinder';
 import DetectiveSourcesGame from './DetectiveSourcesGame';
 import SingleMethodVisualizer from './SingleMethodVisualizer';
 import SareAiChallenges from './SareAiChallenges';
+import ToolTutorialModal from './ToolTutorialModal';
+import { getToolTutorial } from '../../data/toolTutorialsData';
 import { sounds } from '../../utils/soundEffects';
 
 export default function BranchingItineraryPlayer({
@@ -34,6 +37,7 @@ export default function BranchingItineraryPlayer({
   const [fieldValues, setFieldValues] = useState({});
   const [copiedPromptId, setCopiedPromptId] = useState(null);
   const [expandedBullets, setExpandedBullets] = useState({});
+  const [tutorialTool, setTutorialTool] = useState(null);
 
   useEffect(() => {
     setHistory([tree.startNodeId]);
@@ -309,18 +313,39 @@ export default function BranchingItineraryPlayer({
 
                                   {b.links && b.links.length > 0 && (
                                     <div className="flex flex-wrap gap-2 pt-1">
-                                      {b.links.map((lk, lIdx) => (
-                                        <a
-                                          key={lIdx}
-                                          href={lk.url}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
-                                        >
-                                          <span>{lk.label}</span>
-                                          <ExternalLink className="w-3.5 h-3.5" />
-                                        </a>
-                                      ))}
+                                      {b.links.map((lk, lIdx) => {
+                                        const tutoData = lk.toolId ? getToolTutorial(lk.toolId) : null;
+                                        return (
+                                          <div key={lIdx} className="inline-flex flex-wrap items-center gap-1.5">
+                                            {tutoData && (
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  sounds.playPop();
+                                                  setTutorialTool({ id: lk.toolId, ...tutoData });
+                                                }}
+                                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${
+                                                  darkMode
+                                                    ? 'bg-slate-800 border-indigo-500/60 text-indigo-300 hover:bg-slate-700'
+                                                    : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
+                                                }`}
+                                              >
+                                                <BookOpen className="w-3.5 h-3.5" />
+                                                <span>Mode d’emploi : {tutoData.name.split(' ')[0]}</span>
+                                              </button>
+                                            )}
+                                            <a
+                                              href={lk.url}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
+                                            >
+                                              <span>{lk.label}</span>
+                                              <ExternalLink className="w-3.5 h-3.5" />
+                                            </a>
+                                          </div>
+                                        );
+                                      })}
                                     </div>
                                   )}
                                 </div>
@@ -379,8 +404,23 @@ export default function BranchingItineraryPlayer({
                         <span>{tool.limit}</span>
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
-                      <span className={`text-[11px] ${mutedCls}`}>{isSaved ? '⭐ Dans Mon Carnet IA' : 'Clique ⭐ pour mémoriser'}</span>
+                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sounds.playPop();
+                          setTutorialTool(tool);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer transition ${
+                          darkMode
+                            ? 'bg-slate-800 border-slate-600 text-indigo-300 hover:border-indigo-400'
+                            : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'
+                        }`}
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Comment l’utiliser ?</span>
+                      </button>
+
                       <a
                         href={tool.url}
                         target="_blank"
@@ -539,6 +579,17 @@ export default function BranchingItineraryPlayer({
           )}
         </motion.div>
       </AnimatePresence>
+
+      {/* Modale Fiche Outil & Tutoriel pas-à-pas */}
+      {tutorialTool && (
+        <ToolTutorialModal
+          tool={tutorialTool}
+          onClose={() => setTutorialTool(null)}
+          darkMode={darkMode}
+          isSaved={savedTools.some((t) => t.id === tutorialTool.id)}
+          onToggleSaveTool={onToggleSaveTool}
+        />
+      )}
     </div>
   );
 }
