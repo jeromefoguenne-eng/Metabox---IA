@@ -126,14 +126,22 @@ function DetectiveSceneVisual({ planId, alt }) {
   );
 }
 
-export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook }) {
+export default function DetectiveSourcesGame({
+  darkMode,
+  onSavePromptToNotebook,
+  compact = false,
+  allowedCaseIndices = null,
+}) {
+  const casesToUse = Array.isArray(allowedCaseIndices) && allowedCaseIndices.length > 0
+    ? allowedCaseIndices.map((idx) => DETECTIVE_CASES[idx]).filter(Boolean)
+    : DETECTIVE_CASES;
   const [caseIdx, setCaseIdx] = useState(0);
   const [revealed, setRevealed] = useState({ author: false, date: false, publisher: false });
   const [pickedVerdict, setPickedVerdict] = useState(null);
   const [finished, setFinished] = useState(false);
   const [savedChecklist, setSavedChecklist] = useState(false);
 
-  const cur = DETECTIVE_CASES[caseIdx];
+  const cur = casesToUse[caseIdx] || casesToUse[0];
   const isRight = pickedVerdict === cur.verdict;
   const revealedCount = Object.values(revealed).filter(Boolean).length;
 
@@ -172,7 +180,7 @@ export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook 
 
   const handleNext = () => {
     sounds.playPop();
-    if (caseIdx + 1 < DETECTIVE_CASES.length) {
+    if (caseIdx + 1 < casesToUse.length) {
       selectCase(caseIdx + 1);
     } else {
       setFinished(true);
@@ -241,9 +249,10 @@ export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook 
 
   return (
     <div className="space-y-4">
-      {/* Pilules libres des 5 dossiers */}
+      {/* Pilules libres des dossiers */}
+      {!compact && (
       <div className="flex flex-wrap items-center gap-2">
-        {DETECTIVE_CASES.map((c, i) => (
+        {casesToUse.map((c, i) => (
           <button
             key={c.id}
             type="button"
@@ -258,6 +267,7 @@ export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook 
           </button>
         ))}
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* GAUCHE : SCÈNE PIXAR + FICHE SOURCE */}
@@ -265,7 +275,7 @@ export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook 
           <div className="relative aspect-video w-full bg-slate-900">
             <DetectiveSceneVisual planId={activePlanId} alt={`Détective des sources — ${cur.filiere}`} />
             <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-xs">
-              🕵️‍♂️ Dossier {caseIdx + 1} / {DETECTIVE_CASES.length} · {cur.filiere}
+              🕵️‍♂️ Dossier {caseIdx + 1} / {casesToUse.length} · {cur.filiere}
             </span>
           </div>
 
@@ -395,7 +405,7 @@ export default function DetectiveSourcesGame({ darkMode, onSavePromptToNotebook 
                     onClick={handleNext}
                     className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    {caseIdx + 1 < DETECTIVE_CASES.length ? 'Dossier suivant' : 'Boucler l’enquête'} <ArrowRight className="w-3.5 h-3.5" />
+                    {caseIdx + 1 < casesToUse.length ? 'Dossier suivant' : 'Boucler l’enquête'} <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

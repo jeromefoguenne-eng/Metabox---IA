@@ -25,6 +25,8 @@ import {
   Lock,
 } from 'lucide-react';
 import { SARE_AI_MODULES, URGENCY_FILTERS, VERIF_CHECKLIST } from '../../data/sareAiModulesData';
+import { BRANCHING_MODULES } from '../../data/sareAiBranchingData';
+import BranchingItineraryPlayer from './BranchingItineraryPlayer';
 import InteractivePromptBuilder from './InteractivePromptBuilder';
 import SareAiChallenges from './SareAiChallenges';
 import MyAiNotebookDrawer from './MyAiNotebookDrawer';
@@ -329,9 +331,20 @@ export default function SareAiModulesView({ onAddXp }) {
               })}
             </div>
           </motion.div>
+        ) : BRANCHING_MODULES[activeModule.id] ? (
+          <BranchingItineraryPlayer
+            moduleInfo={activeModule}
+            tree={BRANCHING_MODULES[activeModule.id]}
+            darkMode={darkMode}
+            savedTools={savedTools}
+            savedPrompts={savedPrompts}
+            onToggleSaveTool={handleToggleSaveTool}
+            onToggleSavePrompt={handleToggleSavePrompt}
+            onBackToHome={() => { sounds.playPop(); setSelectedModuleId(null); }}
+          />
         ) : (
           /* =====================================================================
-             VUE 2 : PARCOURS GUIDÉ EN 5 ÉTAPES POUR LE MODULE ACTIF
+             VUE 2 : PARCOURS GUIDÉ CLASSIQUE (MODULES 1 À 3 QUAND PRÊTS)
              ===================================================================== */
           <motion.div
             key={`module-${activeModule.id}`}

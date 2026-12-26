@@ -40,9 +40,15 @@ function getActivePixarPlanId(mission, currentProfile, feedback) {
   return 'plan02_fille_curieuse';
 }
 
-export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggleSaveTool }) {
+export default function AiSpeedDatingTinder({
+  darkMode,
+  savedTools = [],
+  onToggleSaveTool,
+  compact = false,
+  initialMissionIndex = 0,
+}) {
   const [mode, setMode] = useState('play'); // 'play' | 'explore'
-  const [missionIdx, setMissionIdx] = useState(0);
+  const [missionIdx, setMissionIdx] = useState(initialMissionIndex);
   const [candidateIdx, setCandidateIdx] = useState(0);
   const [swipeDir, setSwipeDir] = useState(0);
   const [showRgpdAnswer, setShowRgpdAnswer] = useState(false);
@@ -153,7 +159,8 @@ export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggl
 
   return (
     <div className="space-y-5">
-      {/* BANNIÈRE CAFÉ CAMPUS PIXAR + SWITCH MODE */}
+      {/* BANNIÈRE CAFÉ CAMPUS PIXAR + SWITCH MODE (masquée en mode compact d'itinéraire) */}
+      {!compact && (
       <div className="relative rounded-2xl overflow-hidden border border-indigo-200/70 dark:border-slate-700 shadow-sm">
         <img
           src="/images/sare-ai/speeddating_cafe_bg.jpg"
@@ -209,13 +216,15 @@ export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggl
           </div>
         </div>
       </div>
+      )}
 
       {/* =====================================================================
           MODE 1 : SPEED-DATING INTERACTIF PAR MISSION
           ===================================================================== */}
       {mode === 'play' ? (
         <div className="space-y-5">
-          {/* Pilules de choix libre des 6 missions */}
+          {/* Pilules de choix libre des 6 missions (masquées en mode compact) */}
+          {!compact && (
           <div className="flex flex-wrap items-center gap-2">
             {SPEED_DATING_MISSIONS.map((m, idx) => (
               <button
@@ -234,6 +243,7 @@ export default function AiSpeedDatingTinder({ darkMode, savedTools = [], onToggl
               </button>
             ))}
           </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* COLONNE GAUCHE : SCÈNE VIDÉO 3D PIXAR + LA MISSION DU JOUR */}
