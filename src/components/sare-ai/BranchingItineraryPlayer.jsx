@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   Sparkles,
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import AiSpeedDatingTinder from './AiSpeedDatingTinder';
 import DetectiveSourcesGame from './DetectiveSourcesGame';
@@ -31,14 +33,25 @@ export default function BranchingItineraryPlayer({
   const [history, setHistory] = useState([tree.startNodeId]);
   const [fieldValues, setFieldValues] = useState({});
   const [copiedPromptId, setCopiedPromptId] = useState(null);
+  const [expandedBullets, setExpandedBullets] = useState({});
 
   useEffect(() => {
     setHistory([tree.startNodeId]);
     setFieldValues({});
+    setExpandedBullets({});
   }, [tree.startNodeId, moduleInfo.id]);
 
   const currentNodeId = history[history.length - 1];
   const node = tree.nodes[currentNodeId];
+
+  useEffect(() => {
+    setExpandedBullets({});
+  }, [currentNodeId]);
+
+  const toggleBullet = (idx) => {
+    sounds.playPop();
+    setExpandedBullets((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   if (!node) return null;
 
@@ -194,29 +207,132 @@ export default function BranchingItineraryPlayer({
           )}
 
           {/* -----------------------------------------------------------------
-              TYPE 2 : EXPLICATION CALME (EXPLAIN)
+              TYPE 2 : EXPLICATION CALME (EXPLAIN — AVEC TUILES CLIQUABLES SI DÉTAILLÉES)
               ----------------------------------------------------------------- */}
           {node.type === 'explain' && (
             <div className="space-y-5">
               {node.text && <p className="text-sm sm:text-base leading-relaxed">{node.text}</p>}
-              {node.bullets && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {node.bullets.map((b, i) => (
-                    <div
-                      key={i}
-                      className={`p-4 rounded-2xl border space-y-1 ${
-                        darkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-indigo-50/40 border-indigo-100'
-                      }`}
-                    >
-                      <div className="font-bold text-sm flex items-center gap-2">
-                        <span>{b.icon}</span>
-                        <span>{b.title}</span>
-                      </div>
-                      <p className={`text-xs leading-relaxed ${mutedCls}`}>{b.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
+              {node.bullets && (() => {
+                const hasInteractive = node.bullets.some(
+                  (b) => b.whyInteresting || b.whyNotInteresting || (b.links && b.links.length > 0)
+                );
+                return (
+                  <div className={hasInteractive ? 'grid grid-cols-1 gap-3.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
+                    {node.bullets.map((b, i) => {
+                      const expandable = Boolean(b.whyInteresting || b.whyNotInteresting || (b.links && b.links.length > 0));
+                      const isOpen = !!expandedBullets[i];
+
+                      if (!expandable) {
+                        return (
+                          <div
+                            key={i}
+                            className={`p-4 rounded-2xl border space-y-1 ${
+                              darkMode ? 'bg-slate-900/60 border-slate-700' : 'bg-indigo-50/40 border-indigo-100'
+                            }`}
+                          >
+                            <div className="font-bold text-sm flex items-center gap-2">
+                              <span>{b.icon}</span>
+                              <span>{b.title}</span>
+                            </div>
+                            <p className={`text-xs leading-relaxed ${mutedCls}`}>{b.desc}</p>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div
+                          key={i}
+                          className={`rounded-2xl border-2 transition overflow-hidden ${
+                            isOpen
+                              ? darkMode
+                                ? 'bg-slate-900/80 border-indigo-500'
+                                : 'bg-white border-indigo-400 shadow-sm'
+                              : darkMode
+                              ? 'bg-slate-900/60 border-slate-700 hover:border-indigo-400'
+                              : 'bg-indigo-50/40 border-indigo-100 hover:border-indigo-300'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleBullet(i)}
+                            className="w-full p-4 text-left flex items-start justify-between gap-3 cursor-pointer"
+                          >
+                            <div className="space-y-1 min-w-0">
+                              <div className="font-['Outfit'] font-black text-sm sm:text-base flex items-center gap-2">
+                                <span>{b.icon}</span>
+                                <span>{b.title}</span>
+                              </div>
+                              <p className={`text-xs sm:text-sm leading-relaxed ${mutedCls}`}>{b.desc}</p>
+                            </div>
+                            <span className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 ${
+                              isOpen
+                                ? 'bg-indigo-600 text-white'
+                                : darkMode
+                                ? 'bg-slate-800 text-indigo-300 border border-slate-700'
+                                : 'bg-white text-indigo-700 border border-indigo-200'
+                            }`}>
+                              <span>{isOpen ? 'Réduire' : 'Comprendre'}</span>
+                              {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                            </span>
+                          </button>
+
+                          <AnimatePresence>
+                            {isOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="overflow-hidden"
+                              >
+                                <div className="px-4 pb-4 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-3 text-xs sm:text-sm">
+                                  {b.whyInteresting && (
+                                    <div className={`p-3.5 rounded-xl border leading-relaxed ${
+                                      darkMode ? 'bg-emerald-950/35 border-emerald-700 text-emerald-100' : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                                    }`}>
+                                      <strong className="block text-emerald-700 dark:text-emerald-300 mb-1">
+                                        ✅ Pourquoi c’est intéressant :
+                                      </strong>
+                                      {b.whyInteresting}
+                                    </div>
+                                  )}
+
+                                  {b.whyNotInteresting && (
+                                    <div className={`p-3.5 rounded-xl border leading-relaxed ${
+                                      darkMode ? 'bg-amber-950/30 border-amber-700/70 text-amber-100' : 'bg-amber-50 border-amber-200 text-amber-950'
+                                    }`}>
+                                      <strong className="block text-amber-800 dark:text-amber-300 mb-1">
+                                        ⚠️ Pourquoi ça ne l’est pas / limites à connaître :
+                                      </strong>
+                                      {b.whyNotInteresting}
+                                    </div>
+                                  )}
+
+                                  {b.links && b.links.length > 0 && (
+                                    <div className="flex flex-wrap gap-2 pt-1">
+                                      {b.links.map((lk, lIdx) => (
+                                        <a
+                                          key={lIdx}
+                                          href={lk.url}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
+                                        >
+                                          <span>{lk.label}</span>
+                                          <ExternalLink className="w-3.5 h-3.5" />
+                                        </a>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </div>
           )}
 
