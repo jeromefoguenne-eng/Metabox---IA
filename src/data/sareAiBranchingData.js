@@ -38,6 +38,13 @@ export const BRANCHING_MODULES = {
             desc: 'Choisir la méthode de prompting adaptée à mon objectif.',
             nextNodeId: 'm4_c1_goal',
           },
+          {
+            id: 'c4_test_final',
+            emoji: '💘',
+            title: 'Je veux tester mes connaissances avec le Tinder des IA (Test final)',
+            desc: '5 situations concrètes, sans note ni score, pour valider tes 5 réflexes et repartir avec ta trousse.',
+            nextNodeId: 'm4_test_final',
+          },
         ],
       },
 
@@ -121,8 +128,8 @@ export const BRANCHING_MODULES = {
           { key: 'filiere', label: 'Ma filière', defaultValue: 'Bachelier (HECh)' },
           { key: 'tache', label: 'Ma tâche', defaultValue: 'préparer une fiche de synthèse sur mon chapitre' },
         ],
-        nextLabel: 'Terminer cet itinéraire',
-        nextNodeId: 'm4_end',
+        nextLabel: 'Passer au Test final : Le Tinder des IA',
+        nextNodeId: 'm4_test_final',
       },
 
       // --- Itinéraire 4B : RGPD & Données sensibles ---
@@ -202,8 +209,8 @@ export const BRANCHING_MODULES = {
         fields: [
           { key: 'filiere', label: 'Mon domaine de stage', defaultValue: 'entreprise / milieu professionnel' },
         ],
-        nextLabel: 'Terminer cet itinéraire',
-        nextNodeId: 'm4_end',
+        nextLabel: 'Passer au Test final : Le Tinder des IA',
+        nextNodeId: 'm4_test_final',
       },
 
       // --- Itinéraire 4C : Améliorer ses prompts par objectif ---
@@ -286,11 +293,22 @@ export const BRANCHING_MODULES = {
         nextNodeId: 'm4_end',
       },
 
+      m4_test_final: {
+        type: 'widget',
+        widgetType: 'tinder-knowledge-test',
+        badge: 'Test de connaissances · Le Tinder des IA',
+        title: 'Le Tinder des IA — Vérifie tes 5 réflexes',
+        subtitle: "Zéro score ni note ! Pour chacune des 5 situations, écarte les outils inadaptés avec Next !, matche le bon, puis justifie ton choix en 1 clic.",
+        nextLabel: 'Clôturer le Point 4',
+        nextNodeId: 'm4_end',
+      },
+
       m4_end: {
         type: 'end',
         avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
         title: 'Itinéraire terminé !',
         summary: 'Tu connais maintenant le bon outil gratuit selon ton besoin et comment lui formuler une demande précise. Pense à vérifier tes favoris dans « Mon Carnet IA ».',
+        testNodeId: 'm4_test_final',
       },
     },
   },

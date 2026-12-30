@@ -508,6 +508,15 @@ export default function BranchingItineraryPlayer({
                   initialMissionIndex={node.missionIndex || 0}
                 />
               )}
+              {node.widgetType === 'tinder-knowledge-test' && (
+                <AiSpeedDatingTinder
+                  darkMode={darkMode}
+                  savedTools={savedTools}
+                  onToggleSaveTool={onToggleSaveTool}
+                  compact
+                  knowledgeTest
+                />
+              )}
               {node.widgetType === 'detective-compact' && (
                 <DetectiveSourcesGame
                   darkMode={darkMode}
@@ -546,6 +555,15 @@ export default function BranchingItineraryPlayer({
                 {node.summary}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                {node.testNodeId && (
+                  <button
+                    type="button"
+                    onClick={() => goToNode(node.testNodeId)}
+                    className="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  >
+                    💘 Tester mes connaissances (Tinder des IA)
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={restartBranching}

@@ -17,6 +17,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Avec ton compte étudiant @hech.be (bouclier vert activé), tes conversations restent dans l'environnement protégé de l'école et ne servent pas à entraîner l'IA !",
     bio: "Déjà payé par ta Haute École ! J'adore t'aider sur Word, Excel, PowerPoint et relire tes rapports de stage en toute sécurité.",
+    testBio: "Assistant intégré à ton environnement Microsoft 365 de la Haute École (Word, Excel, PowerPoint).",
     talent: "Intégré à Microsoft 365 + protection institutionnelle des données.",
     redFlag: "Si tu oublies de te connecter avec ton compte @hech.be, tu perds le bouclier de protection école.",
     categories: ['rgpd', 'text'],
@@ -35,6 +36,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Tes données restent en Suisse, sur des serveurs 100 % énergies renouvelables, et je ne m'entraîne JAMAIS sur tes textes.",
     bio: "Discret, fiable, écolo et hébergé en Suisse. Confie-moi tes brouillons de stage ou cas sensibles sans stress de fuite de données.",
+    testBio: "Assistant conversationnel européen géré par Infomaniak depuis la Suisse, alimenté par des énergies renouvelables.",
     talent: "Confidentialité maximale (RGPD/LPD) et hébergement écologique suisse.",
     redFlag: "Je suis plus sobre : moins de gadgets multimodaux (vidéo/images) que les géants américains.",
     categories: ['rgpd', 'text'],
@@ -53,6 +55,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Créé par Proton en Suisse : aucun historique revendu, zéro entraînement sur tes prompts, chiffrement zéro-accès.",
     bio: "Si tu veux poser tes questions en toute confidentialité sans laisser de traces publicitaires, je suis ton match idéal.",
+    testBio: "Assistant conçu par l'équipe suisse de Proton, axé sur la vie privée des échanges.",
     talent: "Confidentialité chiffrée par défaut (philosophie Proton) et recherche respectueuse.",
     redFlag: "Quota gratuit plus limité sur les très longues tâches complexes que les gros modèles.",
     categories: ['rgpd', 'text'],
@@ -71,6 +74,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Je suis français et soumis au RGPD européen. Pense tout de même à désactiver l'option d'entraînement dans les paramètres en compte gratuit !",
     bio: "Je réponds à la vitesse de l'éclair, je parle un français impeccable et j'intègre une recherche web efficace.",
+    testBio: "Assistant développé en France avec recherche web intégrée et réponses rapides en français.",
     talent: "Rapidité bluffante, excellent en français, génération d'images et alternative européenne.",
     redFlag: "Vérifie toujours les paramètres de confidentialité en compte gratuit avant d'y coller des infos personnelles.",
     categories: ['rgpd', 'text', 'sources'],
@@ -89,6 +93,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Serveurs US : désactive « Améliorer le modèle pour tous » dans les réglages et n'envoie jamais de noms réels ou de données confidentielles de stage.",
     bio: "Le plus connu du campus ! Super pour expliquer simplement un concept, faire du brainstorming ou t'entraîner à l'oral sur ton smartphone.",
+    testBio: "Assistant généraliste américain très répandu pour discuter, expliquer un concept ou s'entraîner à l'oral.",
     talent: "Polyvalence quotidienne + mode vocal naturel pour simuler un jury d'examen oral.",
     redFlag: "Je peux paraître hyper sûr de moi même quand j'invente une bêtise : vérifie toujours les faits !",
     categories: ['text', 'multimodal'],
@@ -107,6 +112,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Mes serveurs sont aux USA. Je suis respectueux mais en version gratuite, évite d'y copier des données privées ou confidentielles.",
     bio: "J'écris dans un français nuancé (sans ton robotique), je code proprement et je crée des graphiques et schémas interactifs super clairs.",
+    testBio: "Assistant conçu par Anthropic, apprécié pour l'analyse de longs dossiers, la rédaction, le code et les schémas.",
     talent: "Rédaction fine, analyse de longs dossiers, code et création de schémas/graphiques interactifs.",
     redFlag: "Mon quota gratuit de messages s'épuise vite si tu m'envoies 20 petits messages au lieu d'un seul bien structuré.",
     categories: ['text', 'math-code'],
@@ -125,6 +131,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "En compte Google gratuit, évite d'envoyer des photos ou documents contenant des noms de personnes ou des infos confidentielles.",
     bio: "Prends en photo un schéma au tableau, un graphique d'agronomie ou tes notes manuscrites : je décrypte tout et je génère aussi des images !",
+    testBio: "Assistant de Google capable de travailler avec du texte, des photos de cours, des graphiques et des vidéos.",
     talent: "Multimodal natif gratuit : photos de cours, schémas, vidéos YouTube, longs PDF et génération d'images.",
     redFlag: "Pense à vérifier mes calculs et évite de lier des données sensibles sur un compte personnel.",
     categories: ['multimodal', 'math-code'],
@@ -143,6 +150,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Google indique ne pas utiliser tes sources importées dans NotebookLM pour entraîner ses modèles, mais reste prudent avec les données privées de tiers.",
     bio: "Glisse tes PDF de droit, de compta ou de biologie : je réponds UNIQUEMENT d'après ton cours (zéro hors-sujet) et j'en fais même un podcast audio !",
+    testBio: "Carnet de travail de Google centré sur les documents PDF, notes et sources que tu importes toi-même.",
     talent: "Travaille exclusivement sur tes propres documents + génère des résumés audio de révision.",
     redFlag: "Je ne cherche rien sur Internet : si ce n'est pas dans les PDF que tu m'as donnés, je ne le sais pas.",
     categories: ['multimodal', 'text'],
@@ -161,6 +169,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Je suis un moteur de recherche en ligne : idéal pour chercher des faits publics, pas pour analyser des documents privés.",
     bio: "Marre des IA qui inventent des chiffres ? Derrière chaque phrase, je mets un petit numéro cliquable vers la vraie source web !",
+    testBio: "Moteur de réponse connecté au web qui affiche des renvois numérotés vers ses sources en ligne.",
     talent: "Recherche web en temps réel avec citations numérotées et liens vérifiables.",
     redFlag: "Un lien cliquable ne veut pas dire « article scientifique » : vérifie toujours si la source est sérieuse !",
     categories: ['sources'],
@@ -179,6 +188,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Honnêtement ? Mes serveurs sont en Chine (hors UE) et tes prompts peuvent être conservés. Utilise-moi pour des maths ou du code général, JAMAIS pour des données de stage !",
     bio: "Je réfléchis étape par étape gratuitement sur les maths, statistiques, algorithmes et sciences. Un monstre de logique à 0 € !",
+    testBio: "Modèle gratuit développé en Chine, axé sur le raisonnement mathématique, logique et informatique.",
     talent: "Raisonnement mathématique, scientifique et informatique gratuit de très haut niveau.",
     redFlag: "Serveurs hors UE : interdit d'y coller des noms réels, dossiers clients/patients ou infos confidentielles !",
     categories: ['math-code'],
@@ -197,6 +207,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Comme DeepSeek, mes serveurs cloud sont hors UE : parfait pour t'entraîner en code, maths ou langues sur des sujets publics, pas pour des données privées.",
     bio: "Gratuit, ultra-polyvalent en code, maths, compréhension d'images et traduction multilingue.",
+    testBio: "Modèle gratuit d'Alibaba Cloud axé sur le code, la logique, le multilingue et l'analyse technique.",
     talent: "Excellent rapport puissance/gratuité pour le code, les maths et les tâches techniques.",
     redFlag: "Hors UE : réserve-moi uniquement aux exercices théoriques et généraux sans données personnelles.",
     categories: ['math-code', 'multimodal'],
@@ -215,6 +226,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Je suis hébergé hors Union européenne : utilise-moi pour des projets génériques, jamais pour des documents confidentiels.",
     bio: "Moins connu sur le campus, mais super pratique en gratuit pour structurer des présentations, coder et raisonner sur des sujets techniques.",
+    testBio: "Modèle gratuit de Zhipu AI orienté présentations structurées, code et synthèses techniques.",
     talent: "Génération gratuite de structures de slides, code web et raisonnement technique.",
     redFlag: "Hors UE (vigilance RGPD) et résultats en français parfois à relire pour les nuances.",
     categories: ['math-code', 'multimodal'],
@@ -233,6 +245,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Attention : je fais partie de l'écosystème Meta (Instagram/WhatsApp). Évite de mélanger tes données privées ou académiques sensibles avec ton profil social.",
     bio: "Rapide pour trouver des idées visuelles, générer des images créatives et brainstormer sur des projets de communication ou marketing.",
+    testBio: "Assistant de Meta orienté créativité rapide, génération d'images et usages sociaux.",
     talent: "Créativité visuelle rapide et génération d'images gratuite accessible.",
     redFlag: "Peu adapté aux recherches scientifiques rigoureuses et vigilance forte sur la vie privée.",
     categories: ['multimodal'],
@@ -251,6 +264,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Je navigue et exécute des tâches tout seul sur le cloud : ne me donne jamais de mots de passe, de données privées, et ne me laisse pas faire ton travail académique à ta place !",
     bio: "Je ne fais pas que discuter : je planifie plusieurs étapes, je cherche, je compile des tableaux ou des prototypes web en autonomie.",
+    testBio: "Agent cloud qui enchaîne plusieurs tâches web en autonomie avec un quota de crédits gratuit.",
     talent: "Automatisation multi-étapes (veille, comparaison de données publiques, prototypage).",
     redFlag: "Crédits gratuits très limités + gros risque de passivité/fraude si tu me laisses produire un travail entier à ta place !",
     categories: ['agents', 'sources'],
@@ -269,6 +283,7 @@ export const AI_DATING_PROFILES = [
     rgpdAnswer:
       "Je suis connecté aux flux X/Twitter en temps réel : vérifie tes réglages de confidentialité et croise toujours mes infos avec des médias fiables.",
     bio: "Je suis l'actualité chaude à la minute près et j'ai un humour un peu décalé. Sympa pour la veille rapide, moins pour une biblio académique !",
+    testBio: "Assistant de xAI branché sur les discussions et tendances en direct du réseau social X.",
     talent: "Veille en temps réel sur l'actualité récente et les tendances sur les réseaux.",
     redFlag: "Les posts sur X ne sont pas des sources scientifiques : risque élevé de rumeurs ou de biais !",
     categories: ['sources'],
@@ -387,4 +402,220 @@ export const DATING_FILTERS = [
   { id: 'math-code', label: '🧮 Maths, Sciences & Code' },
   { id: 'sources', label: '🔍 Sources & Actu' },
   { id: 'agents', label: '🤖 Agents autonomes' },
+];
+
+/**
+ * 5 missions séquentielles du Test de connaissances final (Point 4 · Option A)
+ * Couvre les 5 réflexes clés sans score numérique, avec filtrage actif (« Next ! »)
+ * et micro-justification en 1 clic.
+ */
+export const TINDER_KNOWLEDGE_MISSIONS = [
+  {
+    id: 'mission-test-rgpd',
+    pillarLabel: 'Confidentialité & Stage (RGPD)',
+    avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
+    studentLabel: 'Situation 1 · Rapport de stage privé',
+    situation:
+      "« Je dois relire et améliorer mon rapport de stage (entreprise, hôpital, exploitation agricole ou école) avec des données réelles. Quelle IA choisir sans risquer de fuite ? »",
+    hint:
+      "💡 Indice : Pense d'abord à l'outil déjà inclus avec ton mail @hech.be (bouclier vert activé), ou aux outils européens/suisses qui ne s'entraînent pas sur tes textes.",
+    candidates: ['deepseek', 'grok', 'copilot-hech', 'euria'],
+    goodIds: ['copilot-hech', 'euria', 'lumo'],
+    recommendedToolId: 'tool-copilot-hech',
+    recommendedToolName: 'Microsoft Copilot (HECh 365)',
+    justificationQuestion: "Pourquoi ce choix protège-t-il ton rapport de stage ?",
+    justificationOptions: [
+      {
+        id: 'j1_ok',
+        text: "Avec mon compte @hech.be (ou un outil suisse comme Euria / Lumo), mes échanges restent protégés (RGPD) et n'entraînent pas l'IA.",
+        isCorrect: true,
+      },
+      {
+        id: 'j1_bad1',
+        text: "Parce qu'il va chercher des exemples publics de rapports sur les réseaux sociaux.",
+        isCorrect: false,
+        wrongReason: "Attention : chercher sur les réseaux ne protège pas tes données ! C'est le bouclier institutionnel @hech.be ou l'hébergement suisse RGPD qui te protège.",
+      },
+      {
+        id: 'j1_bad2',
+        text: "Parce qu'il coûte 20 € par mois et génère uniquement des images.",
+        isCorrect: false,
+        wrongReason: "Non : Copilot est inclus gratuitement avec ton compte @hech.be (et Euria / Lumo sont gratuits). Ici, le critère clé est le RGPD !",
+      },
+    ],
+    matchMessage:
+      "💚 Réflexe RGPD validé ! Avec Microsoft Copilot (@hech.be) ou Euria / Lumo (Suisse), tes données de stage restent confidentielles.",
+    missMessages: {
+      deepseek:
+        "😅 Oups ! DeepSeek est très fort en maths gratuites, mais ses serveurs cloud sont hors UE : jamais de données de stage dedans !",
+      grok:
+        "😅 Mauvais match ! Grok est relié aux flux du réseau X, pas à un espace confidentiel pour ton rapport de stage.",
+    },
+  },
+  {
+    id: 'mission-test-syllabus',
+    pillarLabel: 'Réviser son syllabus PDF sans hors-sujet',
+    avatar: '/images/sare-ai/avatar_garcon_pixar.jpg',
+    studentLabel: 'Situation 2 · Syllabus PDF de 90 pages',
+    situation:
+      "« J'ai un syllabus PDF de 90 pages (droit, compta ou sciences) et je veux réviser UNIQUEMENT la matière de mon prof, sans notions inventées hors cours. Qui choisir ? »",
+    hint:
+      "💡 Indice : Écarte les chatbots généralistes qui piochent partout sur Internet. Cherche le carnet de révision gratuit de Google qui travaille en vase clos sur TES PDF.",
+    candidates: ['chatgpt', 'grok', 'notebooklm'],
+    goodIds: ['notebooklm'],
+    recommendedToolId: 'tool-notebooklm',
+    recommendedToolName: 'NotebookLM (Google)',
+    justificationQuestion: "Pourquoi NotebookLM évite-t-il le hors-sujet à l'examen ?",
+    justificationOptions: [
+      {
+        id: 'j2_ok',
+        text: "Il répond uniquement à partir des PDF importés en citant les passages exacts (et peut même générer un podcast audio de révision).",
+        isCorrect: true,
+      },
+      {
+        id: 'j2_bad1',
+        text: "Il fouille les publications récentes sur X pour compléter mon syllabus.",
+        isCorrect: false,
+        wrongReason: "Justement pas ! Pour un examen, tu veux rester fidèle au cours du prof, pas piocher sur les réseaux sociaux.",
+      },
+      {
+        id: 'j2_bad2',
+        text: "Il répond très vite de mémoire générale sans jamais lire mes fichiers.",
+        isCorrect: false,
+        wrongReason: "C'est l'inverse : la force de NotebookLM est justement de lire tes PDF et de s'y limiter strictement.",
+      },
+    ],
+    matchMessage:
+      "💚 Match 100 % fidèle au cours ! NotebookLM travaille exclusivement sur tes propres PDF sans inventer hors syllabus.",
+    missMessages: {
+      chatgpt:
+        "😅 Piège fréquent ! ChatGPT risque de mélanger ses connaissances générales avec ton cours ou d'inventer un détail absent du syllabus.",
+      grok:
+        "😅 Pas adapté : Grok suit l'actualité sur X plutôt que la rigueur de ton syllabus HECh.",
+    },
+  },
+  {
+    id: 'mission-test-multimodal',
+    pillarLabel: 'Lire une photo de schéma (Multimodal)',
+    avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
+    studentLabel: 'Situation 3 · Photo du tableau & schémas',
+    situation:
+      "« J'ai pris en photo un schéma complexe dessiné au tableau en cours (biologie, agronomie ou économie) et je veux que l'IA l'analyse et me l'explique simplement. »",
+    hint:
+      "💡 Indice : Choisis l'assistant de Google reconnu en version gratuite pour décrypter photos de tableaux, graphiques, notes manuscrites et vidéos.",
+    candidates: ['euria', 'gemini', 'grok'],
+    goodIds: ['gemini'],
+    recommendedToolId: 'tool-gemini',
+    recommendedToolName: 'Gemini (Google)',
+    justificationQuestion: "Qu'est-ce qui fait de Gemini le bon outil pour cette situation ?",
+    justificationOptions: [
+      {
+        id: 'j3_ok',
+        text: "Son côté multimodal gratuit : il lit très bien photos de schémas, notes manuscrites et vidéos (sans y mettre de données privées).",
+        isCorrect: true,
+      },
+      {
+        id: 'j3_bad1',
+        text: "Parce qu'il ne traite que du texte pur et refuse les images.",
+        isCorrect: false,
+        wrongReason: "À l'envers ! Le multimodal veut justement dire combiner texte, image, photo et vidéo.",
+      },
+      {
+        id: 'j3_bad2',
+        text: "Parce que c'est le bouclier suisse de protection des données hospitalières.",
+        isCorrect: false,
+        wrongReason: "Non, le bouclier suisse c'est Euria / Lumo ! Gemini est très fort en multimodal sur des schémas généraux de cours.",
+      },
+    ],
+    matchMessage:
+      "💚 Match Multimodal ! Gemini décrypte gratuitement tes photos de tableaux et schémas de cours.",
+    missMessages: {
+      euria:
+        "😅 Euria est top pour le texte et le RGPD suisse, mais bien moins taillé pour analyser des photos complexes et schémas.",
+      grok:
+        "😅 Pas le bon match : Grok n'est pas l'outil de référence pour décrypter un schéma pédagogique du tableau.",
+    },
+  },
+  {
+    id: 'mission-test-math-code',
+    pillarLabel: 'Maths, Code & Graphiques (sans données privées)',
+    avatar: '/images/sare-ai/avatar_garcon_pixar.jpg',
+    studentLabel: 'Situation 4 · Stats, Excel & Code',
+    situation:
+      "« Je bloque sur une formule Excel, un calcul statistique ou un script informatique (exercice 100 % théorique, aucune donnée personnelle). Je veux une explication logique ultra propre. »",
+    hint:
+      "💡 Indice : Sans aucune donnée privée, Claude (pour les schémas, code et raisonnement nuancé) ou DeepSeek (logique/maths gratuit) excellent ici.",
+    candidates: ['muse-meta', 'claude', 'deepseek'],
+    goodIds: ['claude', 'deepseek', 'qwen', 'zai'],
+    recommendedToolId: 'tool-claude',
+    recommendedToolName: 'Claude (Anthropic)',
+    justificationQuestion: "Quelle règle d'or accompagne ces champions des maths et du code ?",
+    justificationOptions: [
+      {
+        id: 'j4_ok',
+        text: "Ne les utiliser que sur des exercices anonymes ou théoriques, sans jamais y coller de données privées ou confidentielles.",
+        isCorrect: true,
+      },
+      {
+        id: 'j4_bad1',
+        text: "Y copier directement les vrais noms et résultats de patients ou d'élèves.",
+        isCorrect: false,
+        wrongReason: "Surtout pas ! En version gratuite (USA ou Chine), aucune donnée privée ne doit entrer dans ces outils.",
+      },
+      {
+        id: 'j4_bad2',
+        text: "Ne jamais vérifier les calculs ni exécuter les formules proposées.",
+        isCorrect: false,
+        wrongReason: "Même un très bon modèle peut faire une erreur d'unité ou de parenthèse : vérifie toujours le raisonnement étape par étape !",
+      },
+    ],
+    matchMessage:
+      "💚 Match Logique & Code ! Claude et DeepSeek excellent sur les maths, stats et code tant que l'exercice reste anonyme.",
+    missMessages: {
+      'muse-meta':
+        "😅 Oups ! Meta AI / Muse est axé créativité sociale et images, pas démonstrations mathématiques ni débogage de code.",
+    },
+  },
+  {
+    id: 'mission-test-sources',
+    pillarLabel: 'Chiffres récents & Sources cliquables',
+    avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
+    studentLabel: 'Situation 5 · Sources web vérifiables',
+    situation:
+      "« Pour mon TFE, je veux les chiffres officiels récents sur un sujet belge ou européen, avec les liens cliquables des vraies sources pour éviter les inventions. »",
+    hint:
+      "💡 Indice : Attention, NotebookLM ne cherche pas sur Internet ! Choisis plutôt le 'détective du web' qui place un lien cliquable derrière chaque affirmation.",
+    candidates: ['notebooklm', 'perplexity', 'muse-meta'],
+    goodIds: ['perplexity', 'mistral'],
+    recommendedToolId: 'tool-perplexity',
+    recommendedToolName: 'Perplexity',
+    justificationQuestion: "Quel réflexe critique garder même lorsque Perplexity affiche des liens ?",
+    justificationOptions: [
+      {
+        id: 'j5_ok',
+        text: "Cliquer sur les liens pour vérifier la fiabilité de la source (site officiel, étude, média sérieux) avant de la citer dans mon TFE.",
+        isCorrect: true,
+      },
+      {
+        id: 'j5_bad1',
+        text: "Recopier les chiffres directement sans jamais ouvrir les liens cités.",
+        isCorrect: false,
+        wrongReason: "Piège classique ! Un lien cliquable peut pointer vers un vieux blog ou un forum : il faut toujours évaluer la source.",
+      },
+      {
+        id: 'j5_bad2',
+        text: "Lui envoyer mes fichiers médicaux privés pour qu'il cherche des sources.",
+        isCorrect: false,
+        wrongReason: "Perplexity est un moteur de recherche web pour des faits publics, jamais un coffre-fort pour données privées.",
+      },
+    ],
+    matchMessage:
+      "💚 Match Détective ! Perplexity te fournit les liens cliquables ; à toi ensuite d'évaluer la qualité de chaque source.",
+    missMessages: {
+      notebooklm:
+        "😅 Attention au piège ! NotebookLM ne va PAS sur le web : il ne lit que les PDF que tu lui donnes.",
+      'muse-meta':
+        "😅 Mauvais rencard : Meta AI n'est pas conçu pour la recherche documentaire sourcée.",
+    },
+  },
 ];
