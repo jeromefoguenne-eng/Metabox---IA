@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart,
@@ -18,15 +18,21 @@ import {
   Award,
   Sparkles,
   ChevronRight,
+  Volume2,
+  VolumeX,
+  Users,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
+  VN_GENDER_OPTIONS,
+  getVnGenderMeta,
   AI_DATING_PROFILES,
   SPEED_DATING_MISSIONS,
   TINDER_KNOWLEDGE_MISSIONS,
   VN_STORY_PROLOGUE,
   VN_STORY_EPILOGUE,
   DATING_FILTERS,
+  getTinderVnVoiceUrl,
 } from '../../data/aiSpeedDatingData';
 import PixarScenePlayer from './PixarScenePlayer';
 import ToolTutorialModal from './ToolTutorialModal';
@@ -38,7 +44,16 @@ const withBase = (p) => {
   return `${base}${p.slice(1)}`;
 };
 
-function getActivePixarPlanId({ knowledgeTest, prologueDone, testCompleted, mission, currentProfile, feedback }) {
+function getActivePixarPlanId({
+  castingDone,
+  knowledgeTest,
+  prologueDone,
+  testCompleted,
+  mission,
+  currentProfile,
+  feedback,
+}) {
+  if (!castingDone) return VN_STORY_PROLOGUE.planId;
   if (knowledgeTest && !prologueDone) return VN_STORY_PROLOGUE.planId;
   if (knowledgeTest && testCompleted) return VN_STORY_EPILOGUE.planId;
   if (feedback?.type === 'match') return 'plan04_match_joie';
@@ -64,17 +79,25 @@ export default function AiSpeedDatingTinder({
   knowledgeTest = false,
 }) {
   const [mode, setMode] = useState('play'); // 'play' | 'explore'
+  const [userGender, setUserGender] = useState('girl'); // 'girl' | 'boy' | 'nb'
+  const [targetGender, setTargetGender] = useState('boy'); // 'girl' | 'boy' | 'nb'
+  const [castingDone, setCastingDone] = useState(false);
   const [prologueDone, setPrologueDone] = useState(!knowledgeTest);
+
   const [missionIdx, setMissionIdx] = useState(initialMissionIndex);
   const [candidateIdx, setCandidateIdx] = useState(0);
   const [showRgpdAnswer, setShowRgpdAnswer] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [feedback, setFeedback] = useState(null); // { type: 'match' | 'miss' | 'passed_good', text, profile }
+  const [feedback, setFeedback] = useState(null); // { type: 'match' | 'miss' | 'passed_good', text, profile, justificationText? }
   const [pendingJustification, setPendingJustification] = useState(null); // { profile }
   const [justificationError, setJustificationError] = useState(null);
   const [missionNeedsReview, setMissionNeedsReview] = useState(false);
   const [testResults, setTestResults] = useState({});
   const [testCompleted, setTestCompleted] = useState(false);
+
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [speakingActor, setSpeakingActor] = useState(null); // 'user' | 'llm' | null
+
   const [exploreFilter, setExploreFilter] = useState('all');
   const [openRgpdId, setOpenRgpdId] = useState(null);
   const [tutorialTool, setTutorialTool] = useState(null);
@@ -83,8 +106,64 @@ export default function AiSpeedDatingTinder({
   const mission = missions[missionIdx] || missions[0];
   const candidateId = mission.candidates[candidateIdx];
   const currentProfile = AI_DATING_PROFILES.find((p) => p.id === candidateId) || AI_DATING_PROFILES[0];
+  const candidateFirstName = currentProfile.shortName || currentProfile.name;
+
+  const userMeta = getVnGenderMeta(userGender);
+  const targetMeta = getVnGenderMeta(targetGender);
+
+  const playVnVoice = useCallback(
+    (kind, actor = 'llm', overrides = {}) => {
+      if (!voiceEnabled || sounds.isMuted()) return;
+      const mIdxForVoice = overrides.mIdx ?? missionIdx;
+      const url = getTinderVnVoiceUrl(kind, {
+        mIdx: mIdxForVoice,
+        candidateId: overrides.candidateId ?? currentProfile?.id,
+        userGender: overrides.userGender ?? userGender,
+        targetGender: overrides.targetGender ?? targetGender,
+      });
+      if (!url) return;
+      setSpeakingActor(actor);
+      sounds.playAudioFile(url, 0.96, false, () => {
+        setSpeakingActor(null);
+      });
+    },
+    [voiceEnabled, missionIdx, currentProfile?.id, userGender, targetGender]
+  );
+
+  // Arrêt propre des voix si l'utilisateur quitte le module
+  useEffect(() => {
+    return () => {
+      sounds.stopAllVoice();
+    };
+  }, []);
+
+  // Lecture vocale automatique quand un nouveau candidat LLM entre en scène
+  useEffect(() => {
+    if (
+      mode === 'play' &&
+      castingDone &&
+      prologueDone &&
+      !testCompleted &&
+      !pendingJustification &&
+      !feedback
+    ) {
+      playVnVoice('line', 'llm');
+    }
+  }, [
+    mode,
+    castingDone,
+    prologueDone,
+    testCompleted,
+    pendingJustification,
+    feedback,
+    missionIdx,
+    candidateIdx,
+    playVnVoice,
+  ]);
 
   const resetMissionLocalState = () => {
+    sounds.stopAllVoice();
+    setSpeakingActor(null);
     setCandidateIdx(0);
     setShowRgpdAnswer(false);
     setShowHint(false);
@@ -100,9 +179,18 @@ export default function AiSpeedDatingTinder({
     resetMissionLocalState();
   };
 
+  const handleStartFromCasting = () => {
+    sounds.playPop();
+    setCastingDone(true);
+    if (knowledgeTest && !prologueDone) {
+      playVnVoice('prologue', 'llm');
+    }
+  };
+
   const restartKnowledgeTest = () => {
     sounds.playPop();
-    setPrologueDone(false);
+    setCastingDone(false);
+    setPrologueDone(!knowledgeTest);
     setMissionIdx(0);
     setTestResults({});
     setTestCompleted(false);
@@ -163,21 +251,26 @@ export default function AiSpeedDatingTinder({
 
     if (decision === 'match') {
       if (isGood) {
-        if (knowledgeTest && mission.justificationOptions?.length) {
+        if (mission.justificationOptions?.length) {
           sounds.playPop();
           setJustificationError(null);
           setPendingJustification({ profile: currentProfile });
+          playVnVoice('justify', 'llm');
         } else {
           sounds.playSuccess();
           confetti({ particleCount: 65, spread: 70, origin: { y: 0.65 } });
           setFeedback({
             type: 'match',
             text: mission.matchMessage,
+            justificationText: mission.justificationSummary || currentProfile.talent,
             profile: currentProfile,
           });
+          playVnVoice('match', 'llm');
         }
       } else {
         sounds.playPop();
+        sounds.stopAllVoice();
+        setSpeakingActor(null);
         if (knowledgeTest) setMissionNeedsReview(true);
         setFeedback({
           type: 'miss',
@@ -190,10 +283,12 @@ export default function AiSpeedDatingTinder({
     } else {
       sounds.playPop();
       if (isGood) {
+        sounds.stopAllVoice();
+        setSpeakingActor(null);
         if (knowledgeTest) setMissionNeedsReview(true);
         setFeedback({
           type: 'passed_good',
-          text: `Psst ! Léa vient de repousser ${currentProfile.name}, qui était justement un excellent Match pour cette situation 😉 !`,
+          text: `Psst ! Tu viens de repousser ${candidateFirstName}, qui était justement un excellent Match pour cette situation 😉 !`,
           profile: currentProfile,
         });
       } else if (candidateIdx + 1 < mission.candidates.length) {
@@ -219,15 +314,17 @@ export default function AiSpeedDatingTinder({
       setFeedback({
         type: 'match',
         text: mission.matchMessage,
+        justificationText: mission.justificationSummary || option.text,
         profile: pendingJustification.profile,
       });
       setPendingJustification(null);
+      playVnVoice('match', 'llm');
     } else {
       sounds.playPop();
       setMissionNeedsReview(true);
       setJustificationError(
         option.wrongReason ||
-          "Pas tout à fait ! Relis la question de Léa et choisis une autre réponse."
+          "Pas tout à fait ! Relis ta question intérieure et choisis une autre justification."
       );
     }
   };
@@ -253,6 +350,7 @@ export default function AiSpeedDatingTinder({
         setFeedback(null);
         setPendingJustification(null);
         setTestCompleted(true);
+        playVnVoice('epilogue', 'llm');
       }
       return;
     }
@@ -266,7 +364,6 @@ export default function AiSpeedDatingTinder({
       : AI_DATING_PROFILES.filter((p) => p.categories.includes(exploreFilter));
 
   const cardBg = darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-800';
-  const mutedCls = darkMode ? 'text-slate-400' : 'text-slate-600';
 
   const rgpdBadgeColor = (status) => {
     if (status === 'safe') return 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40';
@@ -283,6 +380,7 @@ export default function AiSpeedDatingTinder({
   };
 
   const activePlanId = getActivePixarPlanId({
+    castingDone,
     knowledgeTest,
     prologueDone,
     testCompleted,
@@ -292,20 +390,30 @@ export default function AiSpeedDatingTinder({
   });
 
   const activeSpeaker =
-    !prologueDone
-      ? 'lea'
+    !castingDone
+      ? 'both'
+      : !prologueDone
+      ? 'user'
       : pendingJustification || feedback
       ? 'both'
-      : 'leo';
+      : 'llm';
 
-  const leoDialogue =
-    mission.leoLines?.[currentProfile.id] ||
+  const llmDialogue =
+    mission.llmLines?.[currentProfile.id] ||
     (knowledgeTest ? currentProfile.testBio || currentProfile.bio : currentProfile.bio);
+
+  const hudTitle = !castingDone
+    ? 'Casting · Personnalise tes personnages et leurs voix'
+    : knowledgeTest && !prologueDone
+    ? VN_STORY_PROLOGUE.chapterBadge
+    : knowledgeTest && testCompleted
+    ? VN_STORY_EPILOGUE.chapterBadge
+    : mission.chapterTitle || mission.studentLabel;
 
   return (
     <div className="space-y-4">
       {/* =====================================================================
-          MODE 1 : FENÊTRE VISUAL NOVEL UNIFIÉE (LÉA & LÉO AU CAFÉ CAMPUS)
+          MODE 1 : FENÊTRE VISUAL NOVEL UNIFIÉE AVEC CASTING + VOIX NEURALES
           ===================================================================== */}
       {mode === 'play' ? (
         <div className="rounded-3xl border-2 border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl overflow-hidden">
@@ -316,16 +424,12 @@ export default function AiSpeedDatingTinder({
                 🎭 Visual Novel
               </span>
               <span className="text-xs sm:text-sm font-['Outfit'] font-bold text-slate-100 truncate">
-                {knowledgeTest && !prologueDone
-                  ? VN_STORY_PROLOGUE.chapterBadge
-                  : knowledgeTest && testCompleted
-                  ? VN_STORY_EPILOGUE.chapterBadge
-                  : mission.chapterTitle || mission.studentLabel}
+                {hudTitle}
               </span>
             </div>
 
-            {/* Indicateurs qualitatifs de progression sans score */}
-            {knowledgeTest && prologueDone && !testCompleted && (
+            {/* Indicateurs qualitatifs sans score */}
+            {knowledgeTest && castingDone && prologueDone && !testCompleted && (
               <div className="flex items-center gap-1.5" aria-label="Progression des 5 chapitres">
                 {missions.map((m, idx) => {
                   const done = Boolean(testResults[m.id]);
@@ -347,20 +451,62 @@ export default function AiSpeedDatingTinder({
               </div>
             )}
 
-            <div className="flex items-center gap-2 shrink-0">
-              {knowledgeTest && (prologueDone || testCompleted) && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {/* Contrôle Voix */}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !voiceEnabled;
+                  setVoiceEnabled(next);
+                  if (!next) {
+                    sounds.stopAllVoice();
+                    setSpeakingActor(null);
+                  } else {
+                    sounds.playPop();
+                  }
+                }}
+                className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition ${
+                  voiceEnabled
+                    ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                    : 'bg-slate-800 border-slate-700 text-slate-400'
+                }`}
+                title="Activer ou couper les voix des personnages"
+              >
+                {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                {voiceEnabled ? 'Voix ON' : 'Voix OFF'}
+              </button>
+
+              {castingDone && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.stopAllVoice();
+                    setSpeakingActor(null);
+                    setCastingDone(false);
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                  title="Modifier ton genre ou le genre recherché"
+                >
+                  <Users className="w-3 h-3" /> Profil ({userMeta.label} → {targetMeta.label})
+                </button>
+              )}
+
+              {knowledgeTest && castingDone && (prologueDone || testCompleted) && (
                 <button
                   type="button"
                   onClick={restartKnowledgeTest}
                   className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 inline-flex items-center gap-1 cursor-pointer"
-                  title="Recommencer l'histoire depuis le Prologue"
+                  title="Recommencer l'histoire"
                 >
                   <RotateCcw className="w-3 h-3" /> Rejouer
                 </button>
               )}
+
               <button
                 type="button"
                 onClick={() => {
+                  sounds.stopAllVoice();
+                  setSpeakingActor(null);
                   sounds.playPop();
                   setMode('explore');
                 }}
@@ -372,7 +518,7 @@ export default function AiSpeedDatingTinder({
           </div>
 
           {/* Pilules libres si hors test & hors compact */}
-          {!compact && !knowledgeTest && (
+          {!compact && !knowledgeTest && castingDone && (
             <div className="px-4 py-2.5 bg-slate-900/60 border-b border-slate-800 flex flex-wrap items-center gap-2">
               {missions.map((m, idx) => (
                 <button
@@ -391,11 +537,11 @@ export default function AiSpeedDatingTinder({
             </div>
           )}
 
-          {/* SCÈNE VISUELLE PIXAR + PERSONNAGES EN FACE-À-FACE */}
+          {/* SCÈNE VISUELLE PIXAR + PORTRAITS EN FACE-À-FACE */}
           <div className="relative h-52 sm:h-64 w-full bg-slate-900 overflow-hidden">
             <PixarScenePlayer
               planId={activePlanId}
-              alt="Scène 3D Pixar — Rencontre entre Léa et Léo au Café Campus"
+              alt="Scène 3D Pixar — Rencontres au Café Campus"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-slate-950/60 pointer-events-none" />
 
@@ -405,69 +551,99 @@ export default function AiSpeedDatingTinder({
                 <span className="font-extrabold text-amber-300 uppercase tracking-wider mr-1.5">
                   Café Campus ·
                 </span>
-                {knowledgeTest && !prologueDone
+                {!castingDone
+                  ? 'Choisis ton profil et celui de la personne que tu recherches : les personnages et leurs voix s’adaptent en direct !'
+                  : knowledgeTest && !prologueDone
                   ? VN_STORY_PROLOGUE.narration
                   : knowledgeTest && testCompleted
                   ? 'Le rendez-vous touche à sa fin dans le calme du café…'
                   : mission.sceneSetup || mission.studentLabel}
               </div>
-              {prologueDone && !testCompleted && (
+              {castingDone && prologueDone && !testCompleted && (
                 <span className="px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-[11px] font-bold text-indigo-200 backdrop-blur-md shrink-0">
-                  Visage {candidateIdx + 1}/{mission.candidates.length}
+                  Candidat {candidateIdx + 1}/{mission.candidates.length}
                 </span>
               )}
             </div>
 
-            {/* Portraits des deux protagonistes (Léa à gauche, Léo / IA à droite) */}
+            {/* Portraits face à face générés selon (userGender, targetGender) */}
             <div className="absolute inset-x-3 sm:inset-x-5 bottom-3 flex items-end justify-between gap-3 pointer-events-none">
-              {/* LÉA (Étudiante) */}
+              {/* UTILISATEUR (Toi) */}
               <div
                 className={`flex items-end gap-2.5 transition-all duration-300 ${
-                  activeSpeaker === 'leo' ? 'opacity-80 scale-95' : 'opacity-100 scale-100'
+                  activeSpeaker === 'llm' && speakingActor !== 'user'
+                    ? 'opacity-85 scale-95'
+                    : 'opacity-100 scale-100'
                 }`}
               >
-                <img
-                  src={withBase('/images/sare-ai/avatar_fille_pixar.jpg')}
-                  alt="Léa (Étudiante HECh)"
-                  className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-xl border-2 ${
-                    activeSpeaker !== 'leo' ? 'border-rose-400 ring-4 ring-rose-500/25' : 'border-white/40'
-                  }`}
-                />
+                <div className="relative">
+                  <img
+                    src={withBase(userMeta.userAvatar)}
+                    alt={`Toi (${userMeta.label})`}
+                    className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-xl border-2 ${
+                      speakingActor === 'user'
+                        ? 'border-rose-300 ring-4 ring-rose-400/50 animate-pulse'
+                        : activeSpeaker !== 'llm'
+                        ? 'border-rose-400 ring-4 ring-rose-500/25'
+                        : 'border-white/40'
+                    }`}
+                  />
+                  {speakingActor === 'user' && (
+                    <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black shadow-md">
+                      🔊
+                    </span>
+                  )}
+                </div>
                 <div className="px-2.5 py-1 rounded-xl bg-slate-950/85 border border-rose-400/40 backdrop-blur-md">
-                  <div className="text-xs font-['Outfit'] font-black text-white">👩‍🎓 Léa</div>
-                  <div className="text-[10px] font-semibold text-rose-300">Étudiante HECh</div>
+                  <div className="text-xs font-['Outfit'] font-black text-white">
+                    {userMeta.emoji} Toi ({userMeta.label})
+                  </div>
+                  <div className="text-[10px] font-semibold text-rose-300">{userMeta.userRole}</div>
                 </div>
               </div>
 
-              {/* LÉO (Garçon qui incarne une IA) */}
+              {/* CANDIDAT LLM (prénom = nom du LLM, portrait selon targetGender) */}
               <div
                 className={`flex items-end gap-2.5 flex-row-reverse transition-all duration-300 ${
-                  activeSpeaker === 'lea' ? 'opacity-85 scale-95' : 'opacity-100 scale-100'
+                  activeSpeaker === 'user' && speakingActor !== 'llm'
+                    ? 'opacity-85 scale-95'
+                    : 'opacity-100 scale-100'
                 }`}
               >
-                <img
-                  src={withBase('/images/sare-ai/avatar_garcon_pixar.jpg')}
-                  alt="Léo (Protagoniste IA)"
-                  className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-xl border-2 ${
-                    activeSpeaker !== 'lea' ? 'border-indigo-400 ring-4 ring-indigo-500/30' : 'border-white/40'
-                  }`}
-                />
-                <div className="px-2.5 py-1 rounded-xl bg-slate-950/85 border border-indigo-400/45 backdrop-blur-md text-right max-w-[200px]">
+                <div className="relative">
+                  <img
+                    src={withBase(targetMeta.llmAvatar)}
+                    alt={`${candidateFirstName} (${targetMeta.label})`}
+                    className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-xl border-2 ${
+                      speakingActor === 'llm'
+                        ? 'border-cyan-300 ring-4 ring-cyan-400/50 animate-pulse'
+                        : activeSpeaker !== 'user'
+                        ? 'border-indigo-400 ring-4 ring-indigo-500/30'
+                        : 'border-white/40'
+                    }`}
+                  />
+                  {speakingActor === 'llm' && (
+                    <span className="absolute -top-2 -left-2 px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 text-[9px] font-black shadow-md">
+                      🔊
+                    </span>
+                  )}
+                </div>
+                <div className="px-2.5 py-1 rounded-xl bg-slate-950/85 border border-indigo-400/45 backdrop-blur-md text-right max-w-[210px]">
                   <div className="text-xs font-['Outfit'] font-black text-white truncate">
-                    {!prologueDone
-                      ? '✨ Léo (?)'
+                    {!castingDone
+                      ? `${targetMeta.emoji} Candidats IA (${targetMeta.label})`
+                      : !prologueDone
+                      ? `${targetMeta.emoji} Rencontres IA`
                       : testCompleted
-                      ? '🤖 Léo · L’IA'
-                      : `${currentProfile.emoji} Léo · ${currentProfile.name.split(' ')[0]}`}
+                      ? `${targetMeta.emoji} Brigade des LLM`
+                      : `${currentProfile.emoji} ${candidateFirstName}`}
                   </div>
                   <div className="text-[10px] font-semibold text-indigo-300 truncate">
-                    {!prologueDone
-                      ? 'Mystérieux étudiant…'
+                    {!castingDone || !prologueDone
+                      ? targetMeta.llmTitleSuffix
                       : testCompleted
-                      ? 'Allié du Café Campus'
-                      : missionIdx >= 1 || !knowledgeTest
-                      ? `IA caméléon · ${currentProfile.pricing}`
-                      : `Profil · ${currentProfile.pricing}`}
+                      ? `${targetMeta.label} · Campus HECh`
+                      : `${targetMeta.label} · ${currentProfile.pricing}`}
                   </div>
                 </div>
               </div>
@@ -475,12 +651,119 @@ export default function AiSpeedDatingTinder({
           </div>
 
           {/* =================================================================
-              BOÎTE DE DIALOGUE VISUAL NOVEL INTÉGRÉE DANS LA FENÊTRE DU JEU
+              BOÎTE DE DIALOGUE VISUAL NOVEL INTÉGRÉE
               ================================================================= */}
           <div className="bg-slate-950/95 border-t border-indigo-500/30 p-4 sm:p-6">
             <AnimatePresence mode="wait">
-              {/* --- 1. PROLOGUE --- */}
-              {knowledgeTest && !prologueDone ? (
+              {/* --- 0. ÉCRAN DE CASTING (QUI ES-TU ? / QUI RECHERCHES-TU ?) --- */}
+              {!castingDone ? (
+                <motion.div
+                  key="vn-casting"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="space-y-5"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Question 1 : Qui es-tu ? */}
+                    <div className="p-4 rounded-2xl bg-rose-950/30 border border-rose-500/35 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-rose-300">
+                          1. Qui es-tu ?
+                        </span>
+                        <span className="text-[11px] font-bold text-rose-200">
+                          Ton avatar & ta voix
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {VN_GENDER_OPTIONS.map((opt) => {
+                          const active = userGender === opt.id;
+                          return (
+                            <button
+                              key={`user-${opt.id}`}
+                              type="button"
+                              onClick={() => {
+                                sounds.playPop();
+                                setUserGender(opt.id);
+                              }}
+                              className={`p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1.5 ${
+                                active
+                                  ? 'bg-rose-500/25 border-rose-400 text-white shadow-sm'
+                                  : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-rose-400/50'
+                              }`}
+                            >
+                              <img
+                                src={withBase(opt.userAvatar)}
+                                alt={opt.label}
+                                className="w-11 h-11 rounded-full object-cover border border-white/25"
+                              />
+                              <span className="text-xs font-extrabold leading-tight">
+                                {opt.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Question 2 : Qui recherches-tu ? */}
+                    <div className="p-4 rounded-2xl bg-indigo-950/35 border border-indigo-500/35 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
+                          2. Qui recherches-tu ?
+                        </span>
+                        <span className="text-[11px] font-bold text-indigo-200">
+                          Visages & voix des LLM
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {VN_GENDER_OPTIONS.map((opt) => {
+                          const active = targetGender === opt.id;
+                          return (
+                            <button
+                              key={`target-${opt.id}`}
+                              type="button"
+                              onClick={() => {
+                                sounds.playPop();
+                                setTargetGender(opt.id);
+                              }}
+                              className={`p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1.5 ${
+                                active
+                                  ? 'bg-indigo-500/30 border-indigo-400 text-white shadow-sm'
+                                  : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-indigo-400/50'
+                              }`}
+                            >
+                              <img
+                                src={withBase(opt.llmAvatar)}
+                                alt={opt.label}
+                                className="w-11 h-11 rounded-full object-cover border border-white/25"
+                              />
+                              <span className="text-xs font-extrabold leading-tight">
+                                {opt.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p className="text-xs text-slate-300">
+                      Les candidats s’appellent par le nom réel de chaque IA (<strong className="text-white">DeepSeek</strong>, <strong className="text-white">Copilot</strong>, <strong className="text-white">NotebookLM</strong>, <strong className="text-white">Gemini</strong>, <strong className="text-white">Claude</strong>, <strong className="text-white">Perplexity</strong>…) et te parlent avec leur propre voix.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleStartFromCasting}
+                      className="ml-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 hover:brightness-110 text-white font-['Outfit'] font-black text-sm inline-flex items-center gap-2 shadow-lg shadow-rose-500/20 cursor-pointer transition"
+                    >
+                      <span>Lancer les rencontres au Café Campus</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </motion.div>
+              ) : knowledgeTest && !prologueDone ? (
+                /* --- 1. PROLOGUE --- */
                 <motion.div
                   key="vn-prologue"
                   initial={{ opacity: 0, y: 8 }}
@@ -488,20 +771,38 @@ export default function AiSpeedDatingTinder({
                   exit={{ opacity: 0, y: -8 }}
                   className="space-y-4"
                 >
-                  <div className="space-y-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-600/25 border border-indigo-400/40 text-xs font-extrabold text-indigo-200">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-300" /> Léo (en face d’elle)
+                  <div className="p-4 rounded-2xl bg-slate-900/90 border border-indigo-400/35 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-600/25 border border-indigo-400/40 text-xs font-extrabold text-indigo-200">
+                        <Sparkles className="w-3.5 h-3.5 text-indigo-300" /> Premier accueil ({targetMeta.label})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => playVnVoice('prologue', 'llm')}
+                        className="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-bold text-indigo-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Écouter
+                      </button>
                     </div>
                     <p className="text-sm sm:text-base leading-relaxed font-medium text-white">
-                      {VN_STORY_PROLOGUE.leoGreeting}
+                      {VN_STORY_PROLOGUE.llmGreeting}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-rose-950/35 border border-rose-500/35 text-xs sm:text-sm text-rose-100 leading-relaxed">
-                    <span className="font-extrabold text-rose-300 block mb-1">
-                      💭 Ce que Léa se demande intérieurement :
-                    </span>
-                    {VN_STORY_PROLOGUE.leaThought}
+                  <div className="p-3.5 rounded-2xl bg-rose-950/35 border border-rose-500/35 text-xs sm:text-sm text-rose-100 leading-relaxed space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-rose-300">
+                        💭 {userMeta.seDemandeLabel} :
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => playVnVoice('prologue_thought', 'user')}
+                        className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-[11px] font-bold text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Écouter ta pensée
+                      </button>
+                    </div>
+                    <p>{VN_STORY_PROLOGUE.userThought}</p>
                   </div>
 
                   <div className="flex justify-end pt-1">
@@ -526,9 +827,18 @@ export default function AiSpeedDatingTinder({
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-5"
                 >
-                  <div className="p-4 rounded-2xl bg-indigo-950/50 border border-indigo-400/35 space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 uppercase tracking-wider">
-                      <Award className="w-4 h-4" /> {VN_STORY_EPILOGUE.speaker}
+                  <div className="p-4 rounded-2xl bg-indigo-950/50 border border-indigo-400/35 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 uppercase tracking-wider">
+                        <Award className="w-4 h-4" /> {VN_STORY_EPILOGUE.speaker}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => playVnVoice('epilogue', 'llm')}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Écouter
+                      </button>
                     </div>
                     <p className="text-sm sm:text-base font-medium leading-relaxed text-white">
                       {VN_STORY_EPILOGUE.closingSpeech}
@@ -679,7 +989,7 @@ export default function AiSpeedDatingTinder({
                   })()}
                 </motion.div>
               ) : pendingJustification ? (
-                /* --- 3. RÉPLIQUE DE JUSTIFICATION EN 1 CLIC DANS LE DIALOGUE VN --- */
+                /* --- 3. JUSTIFICATION OBLIGATOIRE EN 1 CLIC LORS D'UN MATCH --- */
                 <motion.div
                   key={`vn-justify-${mission.id}-${pendingJustification.profile.id}`}
                   initial={{ opacity: 0, y: 8 }}
@@ -688,20 +998,29 @@ export default function AiSpeedDatingTinder({
                   className="space-y-4"
                 >
                   <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-600/30 border border-indigo-400/45 text-xs font-extrabold text-indigo-200">
-                      <span>{pendingJustification.profile.emoji}</span>
-                      <span>Léo ({pendingJustification.profile.name})</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-600/30 border border-indigo-400/45 text-xs font-extrabold text-indigo-200">
+                        <span>{pendingJustification.profile.emoji}</span>
+                        <span>{pendingJustification.profile.shortName || pendingJustification.profile.name}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => playVnVoice('justify', 'llm')}
+                        className="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-bold text-indigo-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Réécouter
+                      </button>
                     </div>
                     <p className="text-sm sm:text-base font-medium leading-relaxed text-white">
-                      {mission.leoAskReason ||
+                      {mission.llmAskReason ||
                         mission.justificationQuestion ||
-                        `« Dis-moi Léa… pourquoi me choisis-tu pour cette situation ? »`}
+                        `« Avant de valider notre Match, justifie pourquoi tu me choisis ! »`}
                     </p>
                   </div>
 
                   <div className="space-y-2">
                     <div className="text-xs font-extrabold text-rose-300 uppercase tracking-wider">
-                      👩‍🎓 Que répond Léa ? (Choisis sa réplique)
+                      {userMeta.emoji} Quelle justification donnes-tu ? (Obligatoire pour matcher)
                     </div>
                     {mission.justificationOptions.map((opt, idx) => (
                       <button
@@ -723,7 +1042,7 @@ export default function AiSpeedDatingTinder({
                   )}
                 </motion.div>
               ) : feedback ? (
-                /* --- 4. RÉACTION DE L'HISTOIRE (MATCH / MISS / PASSED_GOOD) --- */
+                /* --- 4. RÉACTION (MATCH JUSTIFIÉ / MISS / PASSED_GOOD) --- */
                 <motion.div
                   key={`vn-feedback-${feedback.type}-${feedback.profile.id}`}
                   initial={{ opacity: 0, y: 8 }}
@@ -735,23 +1054,44 @@ export default function AiSpeedDatingTinder({
                       : 'bg-amber-950/45 border-amber-500/50 text-amber-50'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl shrink-0">
-                      {feedback.type === 'match' ? '💚' : '😅'}
-                    </span>
-                    <div>
-                      <h5 className="font-['Outfit'] font-black text-base sm:text-lg">
-                        {feedback.type === 'match'
-                          ? `Match confirmé : Léo incarne ${feedback.profile.name}`
-                          : feedback.type === 'passed_good'
-                          ? 'Attends ! Léa a laissé filer le bon allié…'
-                          : `Mauvais choix avec ${feedback.profile.name}…`}
-                      </h5>
-                      <div className="text-[11px] font-bold opacity-80">{feedback.profile.pricing}</div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl shrink-0">
+                        {feedback.type === 'match' ? '💚' : '😅'}
+                      </span>
+                      <div>
+                        <h5 className="font-['Outfit'] font-black text-base sm:text-lg">
+                          {feedback.type === 'match'
+                            ? `Match validé avec ${feedback.profile.shortName || feedback.profile.name} !`
+                            : feedback.type === 'passed_good'
+                            ? `Attends ! Tu as laissé filer ${feedback.profile.shortName || feedback.profile.name}…`
+                            : `Mauvais match avec ${feedback.profile.shortName || feedback.profile.name}…`}
+                        </h5>
+                        <div className="text-[11px] font-bold opacity-80">{feedback.profile.pricing}</div>
+                      </div>
                     </div>
+                    {feedback.type === 'match' && (
+                      <button
+                        type="button"
+                        onClick={() => playVnVoice('match', 'llm')}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Réécouter
+                      </button>
+                    )}
                   </div>
 
                   <p className="text-sm leading-relaxed font-medium">{feedback.text}</p>
+
+                  {/* Encart Justification explicite affiché sur CHAQUE Match */}
+                  {feedback.type === 'match' && feedback.justificationText && (
+                    <div className="p-3 rounded-xl bg-emerald-900/45 border border-emerald-400/40 text-xs leading-relaxed">
+                      <strong className="text-emerald-300 uppercase tracking-wider mr-1.5">
+                        ✅ Justification du Match :
+                      </strong>
+                      <span className="text-emerald-50">{feedback.justificationText}</span>
+                    </div>
+                  )}
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     {feedback.type === 'match' ? (
@@ -762,7 +1102,7 @@ export default function AiSpeedDatingTinder({
                           rel="noreferrer"
                           className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5"
                         >
-                          Tester {feedback.profile.name.split(' ')[0]} <ExternalLink className="w-3.5 h-3.5" />
+                          Tester {feedback.profile.shortName || feedback.profile.name} <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                         <button
                           type="button"
@@ -806,7 +1146,7 @@ export default function AiSpeedDatingTinder({
                         onClick={() => setFeedback(null)}
                         className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" /> Rappeler {feedback.profile.name} à la table
+                        <RotateCcw className="w-3.5 h-3.5" /> Rappeler {feedback.profile.shortName || feedback.profile.name} à la table
                       </button>
                     ) : (
                       <button
@@ -814,13 +1154,13 @@ export default function AiSpeedDatingTinder({
                         onClick={handleNextCandidate}
                         className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        Visage suivant de Léo <ArrowRight className="w-3.5 h-3.5" />
+                        Candidat IA suivant <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
                 </motion.div>
               ) : (
-                /* --- 5. DIALOGUE PRINCIPAL : PENSÉES DE LÉA & PROPOSITIONS DE LÉO --- */
+                /* --- 5. DIALOGUE PRINCIPAL : CANDIDAT (NOM DU LLM) + PENSÉE INTÉRIEURE --- */
                 <motion.div
                   key={`vn-dialogue-${mission.id}-${currentProfile.id}`}
                   initial={{ opacity: 0, y: 6 }}
@@ -828,22 +1168,31 @@ export default function AiSpeedDatingTinder({
                   exit={{ opacity: 0, y: -6 }}
                   className="space-y-4"
                 >
-                  {/* Ce que dit Léo (avec son étiquette actuelle) */}
-                  <div className={`p-4 rounded-2xl bg-gradient-to-br border border-white/15 bg-slate-900/90 space-y-2`}>
+                  {/* Réplique parlée du candidat LLM */}
+                  <div className="p-4 rounded-2xl border border-white/15 bg-slate-900/90 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-gradient-to-r ${currentProfile.gradient} text-white text-xs font-extrabold shadow-xs`}>
                         <span>{currentProfile.emoji}</span>
-                        <span>Léo · {currentProfile.name}</span>
+                        <span>{candidateFirstName} · {targetMeta.llmTitleSuffix}</span>
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">
-                        {currentProfile.pricing}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">
+                          {currentProfile.pricing}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => playVnVoice('line', 'llm')}
+                          className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-indigo-200 inline-flex items-center gap-1 cursor-pointer"
+                          title="Réécouter la voix de ce candidat"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" /> Voix
+                        </button>
+                      </div>
                     </div>
                     <p className="text-sm sm:text-base leading-relaxed font-medium text-white">
-                      {leoDialogue}
+                      {llmDialogue}
                     </p>
 
-                    {/* Badges Talent & Red Flag affichés UNIQUEMENT hors mode Test pour ne pas spoiler */}
                     {!knowledgeTest && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
                         <div className="p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30">
@@ -862,31 +1211,44 @@ export default function AiSpeedDatingTinder({
                     )}
                   </div>
 
-                  {/* Ce que Léa se demande À L'INTÉRIEUR MÊME DU JEU */}
+                  {/* Ce que l'utilisateur se demande À L'INTÉRIEUR MÊME DU JEU */}
                   <div className="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-400/35 space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-rose-300">
-                      <span>👩‍🎓 Réflexion intérieure de Léa</span>
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200">
-                        {mission.studentLabel}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-extrabold text-rose-300">
+                        <span>{userMeta.emoji} {userMeta.reflexionTitle}</span>
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200">
+                          {mission.studentLabel}
+                        </span>
+                      </div>
+                      {knowledgeTest && (
+                        <button
+                          type="button"
+                          onClick={() => playVnVoice('thought', 'user')}
+                          className="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-[11px] font-bold text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Volume2 className="w-3 h-3" /> Écouter
+                        </button>
+                      )}
                     </div>
                     <p className="text-xs sm:text-sm text-white font-medium leading-relaxed">
                       {mission.situation}
                     </p>
-                    {mission.leaInnerQuestion && (
+                    {mission.userInnerQuestion && (
                       <p className="text-xs text-rose-200/90 italic leading-relaxed">
-                        {mission.leaInnerQuestion}
+                        💭 {userMeta.seDemandeLabel} : {mission.userInnerQuestion}
                       </p>
                     )}
                   </div>
 
-                  {/* Questions que Léa peut poser dans le jeu (RGPD & Intuition) */}
+                  {/* Questions posées dans le jeu (RGPD & Intuition) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
+                        const opening = !showRgpdAnswer;
                         sounds.playPop();
-                        setShowRgpdAnswer((v) => !v);
+                        setShowRgpdAnswer(opening);
+                        if (opening) playVnVoice('rgpd', 'llm');
                       }}
                       className={`px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition ${rgpdBadgeColor(
                         currentProfile.rgpdStatus
@@ -894,10 +1256,10 @@ export default function AiSpeedDatingTinder({
                     >
                       <span className="flex items-center gap-2 text-left">
                         <MessageCircleQuestion className="w-4 h-4 shrink-0" />
-                        <span>« Léo, tu fais quoi de mes données ? »</span>
+                        <span>« {candidateFirstName}, tu fais quoi de mes données ? »</span>
                       </span>
                       <span className="text-[11px] underline shrink-0">
-                        {showRgpdAnswer ? 'Fermer' : 'Lui demander'}
+                        {showRgpdAnswer ? 'Fermer' : 'Demander'}
                       </span>
                     </button>
 
@@ -913,7 +1275,7 @@ export default function AiSpeedDatingTinder({
                       >
                         <span className="flex items-center gap-2 text-left">
                           <Lightbulb className="w-4 h-4 shrink-0" />
-                          <span>💭 Suivre l’intuition de Léa</span>
+                          <span>💭 Suivre ton intuition ({userMeta.label})</span>
                         </span>
                         <span className="text-[11px] underline shrink-0">
                           {showHint ? 'Masquer' : 'Indice'}
@@ -922,7 +1284,7 @@ export default function AiSpeedDatingTinder({
                     )}
                   </div>
 
-                  {/* Bulles révélées dans le dialogue suite aux questions de Léa */}
+                  {/* Réponses révélées dans le dialogue */}
                   <AnimatePresence>
                     {showRgpdAnswer && (
                       <motion.div
@@ -933,7 +1295,7 @@ export default function AiSpeedDatingTinder({
                       >
                         <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 leading-relaxed">
                           <strong className="text-indigo-300">
-                            Réponse de Léo ({currentProfile.rgpdLabel}) :
+                            Réponse de {candidateFirstName} ({currentProfile.rgpdLabel}) :
                           </strong>{' '}
                           « {currentProfile.rgpdAnswer} »
                         </div>
@@ -956,7 +1318,7 @@ export default function AiSpeedDatingTinder({
                     )}
                   </AnimatePresence>
 
-                  {/* Choix d'action Visual Novel de Léa : Next vs Match */}
+                  {/* Choix d'action Visual Novel : Next vs Match */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <motion.button
                       whileHover={{ scale: 1.02 }}
@@ -965,7 +1327,7 @@ export default function AiSpeedDatingTinder({
                       onClick={() => handleSwipe('next')}
                       className="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-rose-950/50 border-2 border-rose-500/60 text-rose-300 font-['Outfit'] font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition"
                     >
-                      <X className="w-5 h-5" /> « Pas celui-là… Next ! »
+                      <X className="w-5 h-5" /> « Pas {targetMeta.nextPronoun}… Next ! »
                     </motion.button>
 
                     <motion.button
@@ -975,7 +1337,7 @@ export default function AiSpeedDatingTinder({
                       onClick={() => handleSwipe('match')}
                       className="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 text-white font-['Outfit'] font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer transition"
                     >
-                      <Heart className="w-5 h-5 fill-current" /> « C’est toi qu’il me faut ! »
+                      <Heart className="w-5 h-5 fill-current" /> « Match avec {candidateFirstName} ! »
                     </motion.button>
                   </div>
                 </motion.div>
@@ -997,7 +1359,7 @@ export default function AiSpeedDatingTinder({
               }}
               className={`px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${cardBg}`}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Revenir à l’histoire Visual Novel
+              <RotateCcw className="w-3.5 h-3.5" /> Revenir au Visual Novel
             </button>
           </div>
 

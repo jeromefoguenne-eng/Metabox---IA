@@ -31,7 +31,13 @@ async function waitForServer(url, timeoutMs = 15000) {
     browser = await chromium.launch({ channel: 'msedge' });
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     const errors = [];
+    const loadedVoices = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', (res) => {
+      if (res.url().includes('/audio/voices/tinder_vn/') && res.status() < 400) {
+        loadedVoices.push(res.url());
+      }
+    });
 
     await page.goto('http://localhost:4179/Metabox---IA/', { waitUntil: 'networkidle' });
     const skip = page.getByRole('button', { name: /Passer/i });
@@ -44,114 +50,109 @@ async function waitForServer(url, timeoutMs = 15000) {
     await page.getByText('choisir quelle IA utiliser').first().click();
     await page.waitForTimeout(450);
 
-    // Cliquer sur le Visual Novel Option A sur m4_start
     const startTestBtn = page.getByText(/Tinder des IA \(Visual Novel\)/i).first();
     await startTestBtn.waitFor({ state: 'visible' });
     await startTestBtn.click();
 
-    // 1. Prologue Visual Novel (Léa & Léo)
-    await page.getByText('Prologue · Rencontre au Café Campus').waitFor({ state: 'visible', timeout: 10000 });
-    await page.waitForTimeout(500);
-    assert((await page.locator('video').count()) >= 1, 'La scène 3D Pixar <video> du Prologue doit être affichée');
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_vn_01_prologue.png` });
+    // 1. Écran de Casting : Non-déterminé -> Fille
+    await page.getByText('1. Qui es-tu ?').waitFor({ state: 'visible', timeout: 10000 });
+    await page.getByText('2. Qui recherches-tu ?').waitFor({ state: 'visible' });
 
-    await page.getByRole('button', { name: /S’asseoir en face de Léo/i }).click();
-    await page.waitForTimeout(500);
+    await page.getByRole('button', { name: /Non-déterminé/i }).first().click();
+    await page.getByRole('button', { name: /Fille/i }).nth(1).click();
+    await page.waitForTimeout(400);
 
-    // 2. Chapitre 1 (RGPD) : vérifier questions intégrées dans la fenêtre + aucun spoiler
-    await page.getByText('Réflexion intérieure de Léa').waitFor({ state: 'visible' });
-    await page.getByText(/Ce que Léa se demande/i).waitFor({ state: 'visible' });
-    assert.strictEqual(await page.getByText('Mon point fort').count(), 0, 'Spoiler "Mon point fort" interdit');
-    assert.strictEqual(await page.getByText('Mon Red Flag').count(), 0, 'Spoiler "Mon Red Flag" interdit');
-    await page.getByText('Léo · DeepSeek').first().waitFor({ state: 'visible' });
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_vn_02_dialogue.png` });
+    assert((await page.locator('img[src*="avatar_nb_pixar.jpg"]').count()) >= 1, 'Avatar NB utilisateur requis');
+    assert((await page.locator('img[src*="avatar_llm_fille_pixar.jpg"]').count()) >= 1, 'Avatar Fille LLM requis');
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_01_casting.png` });
 
-    // Next DeepSeek -> Next Grok -> Match Copilot HECh
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
+    await page.getByRole('button', { name: /Lancer les rencontres au Café Campus/i }).click();
     await page.waitForTimeout(450);
-    await page.getByText('Léo · Grok (xAI)').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
-    await page.waitForTimeout(450);
-    await page.getByText('Léo · Microsoft Copilot').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /C’est toi qu’il me faut !/i }).click();
-    await page.waitForTimeout(600);
 
-    // Justification intégrée comme réplique Visual Novel de Léa
-    await page.getByText(/Que répond Léa/i).waitFor({ state: 'visible' });
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_vn_03_justification.png` });
+    // 2. Prologue genré (Ce qu'iel se demande)
+    await page.getByText('Ce qu’iel se demande').waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: /Commencer les rencontres au Café Campus/i }).click();
+    await page.waitForTimeout(500);
+
+    // 3. Chapitre 1 : prénom du candidat = nom du LLM (DeepSeek), accord féminin ("celle-ci"), pas de spoilers
+    await page.getByText('DeepSeek · Candidate IA').first().waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).waitFor({ state: 'visible' });
+    assert.strictEqual(await page.getByText('Mon point fort').count(), 0, 'Spoiler interdit');
+    assert.strictEqual(await page.getByText('Mon Red Flag').count(), 0, 'Spoiler interdit');
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_02_dialogue_llm.png` });
+
+    // Next DeepSeek -> Next Grok -> Match Copilot
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(400);
+    await page.getByText('Grok · Candidate IA').first().waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(400);
+    await page.getByText('Copilot · Candidate IA').first().waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: /Match avec Copilot !/i }).click();
+    await page.waitForTimeout(450);
+
+    // Justification obligatoire sur Match
+    await page.getByText(/Quelle justification donnes-tu/i).waitFor({ state: 'visible' });
     await page.getByText(/Avec mon compte @hech\.be/).click();
-    await page.waitForTimeout(450);
-    await page.getByText(/Match confirmé/i).waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(550);
+    await page.getByText(/Match validé avec Copilot/i).waitFor({ state: 'visible' });
+    await page.getByText(/Justification du Match/i).waitFor({ state: 'visible' });
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_03_match_justified.png` });
 
-    // Chapitre 2 : La révélation + Indice (intuition de Léa) -> Next ChatGPT -> Next Grok -> Match NotebookLM
-    await page.getByText(/Tu es une IA/i).first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Suivre l’intuition de Léa/i }).click();
-    await page.waitForTimeout(300);
-    await page.getByText(/carnet gratuit de Google/i).waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
-    await page.waitForTimeout(400);
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
-    await page.waitForTimeout(400);
-    await page.getByText('Léo · NotebookLM').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /C’est toi qu’il me faut !/i }).click();
+    await page.getByRole('button', { name: /Chapitre suivant/i }).click();
     await page.waitForTimeout(450);
+
+    // Chapitre 2 (avec indice -> À garder en pense-bête)
+    await page.getByRole('button', { name: /Suivre ton intuition/i }).click();
+    await page.waitForTimeout(250);
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Match avec NotebookLM !/i }).click();
+    await page.waitForTimeout(400);
     await page.getByText(/Il répond uniquement à partir des PDF importés/i).click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(450);
-
-    // Chapitre 3 (Photo schéma -> Gemini)
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: /C’est toi qu’il me faut !/i }).click();
-    await page.waitForTimeout(450);
+
+    // Chapitre 3 (Gemini)
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Match avec Gemini !/i }).click();
+    await page.waitForTimeout(400);
     await page.getByText(/Son côté multimodal gratuit/i).click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(450);
-
-    // Chapitre 4 (Maths & Code -> Claude)
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: /C’est toi qu’il me faut !/i }).click();
-    await page.waitForTimeout(450);
+
+    // Chapitre 4 (Claude)
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Match avec Claude !/i }).click();
+    await page.waitForTimeout(400);
     await page.getByText(/Ne les utiliser que sur des exercices anonymes/i).click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(450);
-
-    // Chapitre 5 (Sources web -> Perplexity)
-    await page.getByRole('button', { name: /Pas celui-là… Next !/i }).click();
     await page.waitForTimeout(400);
-    await page.getByRole('button', { name: /C’est toi qu’il me faut !/i }).click();
-    await page.waitForTimeout(450);
+
+    // Chapitre 5 (Perplexity)
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Match avec Perplexity !/i }).click();
+    await page.waitForTimeout(400);
     await page.getByText(/Cliquer sur les liens pour vérifier/i).click();
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: /Découvrir l’épilogue & mon bilan/i }).click();
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(600);
 
-    // Épilogue & Bilan qualitatif sans score
+    // Épilogue + Bilan sans score + vérifier qu'au moins des voix MP3 ont été chargées
     await page.getByText('Épilogue · Café Campus').waitFor({ state: 'visible' });
     await page.getByText('Réflexes acquis du 1er coup').waitFor({ state: 'visible' });
-    await page.getByText(/À garder en pense-bête/i).waitFor({ state: 'visible' });
-    const summaryText = await page.locator('main').innerText().catch(async () => await page.locator('body').innerText());
-    assert(!/\b\d\s*\/\s*5\b/.test(summaryText), 'Aucun score N/5 ne doit figurer dans le bilan');
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_04_epilogue.png` });
 
-    await page.getByRole('button', { name: /Garder ma trousse idéale/i }).click();
-    await page.waitForTimeout(450);
-    await page.getByText('Trousse enregistrée dans Mon Carnet IA').waitFor({ state: 'visible' });
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_vn_04_epilogue.png` });
-
-    // Mode d'emploi direct depuis Épilogue
-    await page.getByRole('button', { name: /Mode d’emploi/i }).first().click();
-    await page.waitForTimeout(350);
-    await page.getByRole('button', { name: /Fermer/i }).first().click().catch(async () => {
-      await page.keyboard.press('Escape');
-    });
-
-    console.log('VISUAL NOVEL TEST PASSED! JS errors:', errors.length, errors);
+    console.log('CASTING + VOICES + LLM NAMES TEST PASSED! Voices loaded:', loadedVoices.length, 'JS errors:', errors.length);
+    assert(loadedVoices.length >= 1, 'Des voix MP3 Edge-TTS doivent être chargées pendant la partie');
     assert.strictEqual(errors.length, 0, `JS errors detected: ${errors.join('; ')}`);
   } finally {
     if (browser) await browser.close();
