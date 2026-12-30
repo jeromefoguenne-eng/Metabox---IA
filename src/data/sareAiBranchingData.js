@@ -41,7 +41,7 @@ export const BRANCHING_MODULES = {
           {
             id: 'c4_test_final',
             emoji: '🎭',
-            title: 'Je veux tester mes connaissances avec le Tinder des IA (Visual Novel)',
+            title: 'Je veux tester mes connaissances avec le Tinder des IA',
             desc: 'Choisis ton profil et celui recherché, rencontre les LLM par leur nom avec voix et justifications (sans score).',
             nextNodeId: 'm4_test_final',
           },
@@ -296,7 +296,7 @@ export const BRANCHING_MODULES = {
       m4_test_final: {
         type: 'widget',
         widgetType: 'tinder-knowledge-test',
-        badge: 'Visual Novel · Le Tinder des IA',
+        badge: 'Test de connaissances · Le Tinder des IA',
         title: 'Le Tinder des IA — Rencontre vocale avec les LLM',
         subtitle: "Choisis ton profil et celui recherché au départ, écoute chaque LLM se présenter par son nom au Café Campus, et justifie chaque Match !",
         nextLabel: 'Clôturer le Point 4',

@@ -458,7 +458,7 @@ export default function AiSpeedDatingTinder({
           <div className="px-4 sm:px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-extrabold uppercase tracking-wider shrink-0">
-                🎭 Visual Novel
+                💘 Le Tinder des IA
               </span>
               <span className="text-xs sm:text-sm font-['Outfit'] font-bold text-slate-100 truncate">
                 {hudTitle}
@@ -1413,7 +1413,7 @@ export default function AiSpeedDatingTinder({
               }}
               className={`px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${cardBg}`}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Revenir au Visual Novel
+              <RotateCcw className="w-3.5 h-3.5" /> Revenir au Tinder des IA
             </button>
           </div>
 

@@ -50,7 +50,7 @@ async function waitForServer(url, timeoutMs = 15000) {
     await page.getByText('choisir quelle IA utiliser').first().click();
     await page.waitForTimeout(450);
 
-    const startTestBtn = page.getByText(/Tinder des IA \(Visual Novel\)/i).first();
+    const startTestBtn = page.getByText('Je veux tester mes connaissances avec le Tinder des IA').first();
     await startTestBtn.waitFor({ state: 'visible' });
     await startTestBtn.click();
 
