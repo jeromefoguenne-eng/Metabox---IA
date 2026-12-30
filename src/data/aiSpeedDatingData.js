@@ -889,6 +889,18 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
   },
 ];
 
+const SPECIFIC_MISS_VOICE_KEYS = new Set([
+  '0_deepseek',
+  '0_grok',
+  '1_chatgpt',
+  '1_grok',
+  '2_euria',
+  '2_grok',
+  '3_muse-meta',
+  '4_notebooklm',
+  '4_muse-meta',
+]);
+
 /**
  * Résout l'URL de la voix neurale Edge-TTS correspondant au locuteur et au genre choisi.
  */
@@ -908,6 +920,12 @@ export function getTinderVnVoiceUrl(kind, { mIdx = 0, candidateId = '', userGend
       return `/audio/voices/tinder_vn/justify_${mIdx}_${targetGender}.mp3`;
     case 'match':
       return `/audio/voices/tinder_vn/match_${mIdx}_${targetGender}.mp3`;
+    case 'miss': {
+      const key = `${mIdx}_${candidateId}`;
+      return SPECIFIC_MISS_VOICE_KEYS.has(key)
+        ? `/audio/voices/tinder_vn/miss_${key}_${targetGender}.mp3`
+        : `/audio/voices/tinder_vn/miss_generic_${targetGender}.mp3`;
+    }
     case 'epilogue':
       return `/audio/voices/tinder_vn/epilogue_${targetGender}.mp3`;
     default:

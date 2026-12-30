@@ -83,6 +83,19 @@ MATCH_REACTIONS = {
     4: "Bravo ! Les sources cliquables sont prêtes, à toi de vérifier leur fiabilité.",
 }
 
+MISS_REACTIONS = {
+    "0_deepseek": "Aïe, mauvais match avec DeepSeek ! Mes serveurs sont hors Union européenne : ne mets jamais de données de stage dedans !",
+    "0_grok": "Erreur de casting avec Grok ! Je suis branché sur le réseau X, pas conçu pour garder un rapport de stage confidentiel !",
+    "1_chatgpt": "Piège classique avec ChatGPT ! Je risque de mélanger mes connaissances générales avec le cours exact de ton prof !",
+    "1_grok": "Raté avec Grok ! Je suis l'actualité en direct sur X, pas ton syllabus officiel de nonante pages !",
+    "2_euria": "Oups, pas cette fois avec Euria ! Je protège super bien tes textes en Suisse, mais je suis beaucoup moins outillé pour analyser des photos complexes.",
+    "2_grok": "Mauvais match avec Grok ! Je commente les tendances sur X, mais pas les schémas de cours pris au tableau.",
+    "3_muse-meta": "Aïe, mauvais choix avec Meta AI ! Je crée des visuels pour les réseaux sociaux, mais je ne suis pas spécialiste des statistiques ou du code !",
+    "4_notebooklm": "Attention au piège avec NotebookLM ! Je ne cherche jamais sur Internet : je lis uniquement les PDF que tu m'importes.",
+    "4_muse-meta": "Raté avec Meta AI ! Vérifier des statistiques officielles pour un TFE, ce n'est vraiment pas mon domaine !",
+    "generic": "Oups, ce n'est pas le bon profil IA pour cette situation ! Regarde bien l'indice et choisis un autre candidat.",
+}
+
 EPILOGUE_SPEECH = (
     "Bravo ! Tu as compris notre secret : aucune IA ne sait tout faire toute seule. "
     "Tu sais désormais choisir le bon allié au bon moment, sans jamais mettre tes données en danger."
@@ -121,6 +134,9 @@ async def main():
             tasks.append(synth(sem, f"justify_{idx}_{tg}.mp3", text, v))
         for idx, text in MATCH_REACTIONS.items():
             tasks.append(synth(sem, f"match_{idx}_{tg}.mp3", text, v))
+        for key, text in MISS_REACTIONS.items():
+            fname = f"miss_{key}_{tg}.mp3" if key != "generic" else f"miss_generic_{tg}.mp3"
+            tasks.append(synth(sem, fname, text, v))
 
     for ug, v in USER_VOICES.items():
         tasks.append(synth(sem, f"prologue_thought_{ug}.mp3", PROLOGUE_USER, v))

@@ -21,6 +21,7 @@ import {
   Volume2,
   VolumeX,
   Users,
+  Film,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -36,6 +37,7 @@ import {
 } from '../../data/aiSpeedDatingData';
 import PixarScenePlayer from './PixarScenePlayer';
 import ToolTutorialModal from './ToolTutorialModal';
+import MatchCinematicOverlay from './MatchCinematicOverlay';
 import { sounds } from '../../utils/soundEffects';
 
 const withBase = (p) => {
@@ -97,6 +99,7 @@ export default function AiSpeedDatingTinder({
 
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [speakingActor, setSpeakingActor] = useState(null); // 'user' | 'llm' | null
+  const [activeCinematic, setActiveCinematic] = useState(null); // 'reward' | 'defeat' | null
 
   const [exploreFilter, setExploreFilter] = useState('all');
   const [openRgpdId, setOpenRgpdId] = useState(null);
@@ -145,7 +148,8 @@ export default function AiSpeedDatingTinder({
       prologueDone &&
       !testCompleted &&
       !pendingJustification &&
-      !feedback
+      !feedback &&
+      !activeCinematic
     ) {
       playVnVoice('line', 'llm');
     }
@@ -156,6 +160,7 @@ export default function AiSpeedDatingTinder({
     testCompleted,
     pendingJustification,
     feedback,
+    activeCinematic,
     missionIdx,
     candidateIdx,
     playVnVoice,
@@ -164,6 +169,7 @@ export default function AiSpeedDatingTinder({
   const resetMissionLocalState = () => {
     sounds.stopAllVoice();
     setSpeakingActor(null);
+    setActiveCinematic(null);
     setCandidateIdx(0);
     setShowRgpdAnswer(false);
     setShowHint(false);
@@ -246,6 +252,21 @@ export default function AiSpeedDatingTinder({
     });
   };
 
+  const triggerRewardCinematic = (profile) => {
+    setActiveCinematic('reward');
+    sounds.playSuccess();
+    setTimeout(() => sounds.playApplause(), 220);
+    confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 } });
+    playVnVoice('match', 'llm', { candidateId: profile?.id });
+  };
+
+  const triggerDefeatCinematic = (profile) => {
+    setActiveCinematic('defeat');
+    sounds.playBuzzer();
+    setTimeout(() => sounds.playGroan(), 240);
+    playVnVoice('miss', 'llm', { candidateId: profile?.id });
+  };
+
   const handleSwipe = (decision) => {
     const isGood = mission.goodIds.includes(currentProfile.id);
 
@@ -257,20 +278,15 @@ export default function AiSpeedDatingTinder({
           setPendingJustification({ profile: currentProfile });
           playVnVoice('justify', 'llm');
         } else {
-          sounds.playSuccess();
-          confetti({ particleCount: 65, spread: 70, origin: { y: 0.65 } });
           setFeedback({
             type: 'match',
             text: mission.matchMessage,
             justificationText: mission.justificationSummary || currentProfile.talent,
             profile: currentProfile,
           });
-          playVnVoice('match', 'llm');
+          triggerRewardCinematic(currentProfile);
         }
       } else {
-        sounds.playPop();
-        sounds.stopAllVoice();
-        setSpeakingActor(null);
         if (knowledgeTest) setMissionNeedsReview(true);
         setFeedback({
           type: 'miss',
@@ -279,6 +295,7 @@ export default function AiSpeedDatingTinder({
             `😅 Pas le meilleur match pour cette situation ! Regarde bien sa limite : ${currentProfile.redFlag}`,
           profile: currentProfile,
         });
+        triggerDefeatCinematic(currentProfile);
       }
     } else {
       sounds.playPop();
@@ -309,16 +326,15 @@ export default function AiSpeedDatingTinder({
       const outcome = missionNeedsReview ? 'review' : 'mastered';
       setTestResults((prev) => ({ ...prev, [mission.id]: outcome }));
       setJustificationError(null);
-      sounds.playSuccess();
-      confetti({ particleCount: 65, spread: 70, origin: { y: 0.65 } });
+      const matchedProfile = pendingJustification.profile;
       setFeedback({
         type: 'match',
         text: mission.matchMessage,
         justificationText: mission.justificationSummary || option.text,
-        profile: pendingJustification.profile,
+        profile: matchedProfile,
       });
       setPendingJustification(null);
-      playVnVoice('match', 'llm');
+      triggerRewardCinematic(matchedProfile);
     } else {
       sounds.playPop();
       setMissionNeedsReview(true);
@@ -416,6 +432,27 @@ export default function AiSpeedDatingTinder({
           MODE 1 : FENÊTRE VISUAL NOVEL UNIFIÉE AVEC CASTING + VOIX NEURALES
           ===================================================================== */}
       {mode === 'play' ? (
+        activeCinematic ? (
+          <MatchCinematicOverlay
+            type={activeCinematic}
+            profile={feedback?.profile || currentProfile}
+            userMeta={userMeta}
+            targetMeta={targetMeta}
+            subtitleText={
+              activeCinematic === 'reward'
+                ? feedback?.justificationText || feedback?.text || mission.matchMessage
+                : feedback?.text ||
+                  mission.missMessages?.[currentProfile.id] ||
+                  `Ce modèle ne convient pas pour cette situation : ${currentProfile.redFlag}`
+            }
+            onContinue={() => setActiveCinematic(null)}
+            onReplayVoice={() =>
+              playVnVoice(activeCinematic === 'reward' ? 'match' : 'miss', 'llm', {
+                candidateId: (feedback?.profile || currentProfile)?.id,
+              })
+            }
+          />
+        ) : (
         <div className="rounded-3xl border-2 border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl overflow-hidden">
           {/* HUD SUPÉRIEUR DU VISUAL NOVEL */}
           <div className="px-4 sm:px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -1129,6 +1166,13 @@ export default function AiSpeedDatingTinder({
                         </button>
                         <button
                           type="button"
+                          onClick={() => triggerRewardCinematic(feedback.profile)}
+                          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Film className="w-3.5 h-3.5" /> Revoir cinématique
+                        </button>
+                        <button
+                          type="button"
                           onClick={handleNextMission}
                           className="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
@@ -1149,13 +1193,22 @@ export default function AiSpeedDatingTinder({
                         <RotateCcw className="w-3.5 h-3.5" /> Rappeler {feedback.profile.shortName || feedback.profile.name} à la table
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={handleNextCandidate}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        Candidat IA suivant <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2.5 w-full">
+                        <button
+                          type="button"
+                          onClick={() => triggerDefeatCinematic(feedback.profile)}
+                          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Film className="w-3.5 h-3.5" /> Revoir la cinématique
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextCandidate}
+                          className="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          Candidat IA suivant <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </motion.div>
@@ -1345,6 +1398,7 @@ export default function AiSpeedDatingTinder({
             </AnimatePresence>
           </div>
         </div>
+        )
       ) : (
         /* =====================================================================
            MODE 2 : EXPLORATION LIBRE DES 15 PROFILS DE SPEED-DATING

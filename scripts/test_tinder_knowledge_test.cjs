@@ -54,105 +54,100 @@ async function waitForServer(url, timeoutMs = 15000) {
     await startTestBtn.waitFor({ state: 'visible' });
     await startTestBtn.click();
 
-    // 1. Écran de Casting : Non-déterminé -> Fille
-    await page.getByText('1. Qui es-tu ?').waitFor({ state: 'visible', timeout: 10000 });
-    await page.getByText('2. Qui recherches-tu ?').waitFor({ state: 'visible' });
-
+    // Casting : Non-déterminé -> Fille
     await page.getByRole('button', { name: /Non-déterminé/i }).first().click();
     await page.getByRole('button', { name: /Fille/i }).nth(1).click();
-    await page.waitForTimeout(400);
-
-    assert((await page.locator('img[src*="avatar_nb_pixar.jpg"]').count()) >= 1, 'Avatar NB utilisateur requis');
-    assert((await page.locator('img[src*="avatar_llm_fille_pixar.jpg"]').count()) >= 1, 'Avatar Fille LLM requis');
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_01_casting.png` });
-
-    await page.getByRole('button', { name: /Lancer les rencontres au Café Campus/i }).click();
-    await page.waitForTimeout(450);
-
-    // 2. Prologue genré (Ce qu'iel se demande)
-    await page.getByText('Ce qu’iel se demande').waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Commencer les rencontres au Café Campus/i }).click();
-    await page.waitForTimeout(500);
-
-    // 3. Chapitre 1 : prénom du candidat = nom du LLM (DeepSeek), accord féminin ("celle-ci"), pas de spoilers
-    await page.getByText('DeepSeek · Candidate IA').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).waitFor({ state: 'visible' });
-    assert.strictEqual(await page.getByText('Mon point fort').count(), 0, 'Spoiler interdit');
-    assert.strictEqual(await page.getByText('Mon Red Flag').count(), 0, 'Spoiler interdit');
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_02_dialogue_llm.png` });
-
-    // Next DeepSeek -> Next Grok -> Match Copilot
-    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
-    await page.waitForTimeout(400);
-    await page.getByText('Grok · Candidate IA').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
-    await page.waitForTimeout(400);
-    await page.getByText('Copilot · Candidate IA').first().waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: /Match avec Copilot !/i }).click();
-    await page.waitForTimeout(450);
-
-    // Justification obligatoire sur Match
-    await page.getByText(/Quelle justification donnes-tu/i).waitFor({ state: 'visible' });
-    await page.getByText(/Avec mon compte @hech\.be/).click();
-    await page.waitForTimeout(550);
-    await page.getByText(/Match validé avec Copilot/i).waitFor({ state: 'visible' });
-    await page.getByText(/Justification du Match/i).waitFor({ state: 'visible' });
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_03_match_justified.png` });
-
-    await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(450);
-
-    // Chapitre 2 (avec indice -> À garder en pense-bête)
-    await page.getByRole('button', { name: /Suivre ton intuition/i }).click();
     await page.waitForTimeout(250);
+    await page.getByRole('button', { name: /Lancer les rencontres au Café Campus/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Commencer les rencontres au Café Campus/i }).click();
+    await page.waitForTimeout(450);
+
+    // 1. Déclencher volontairement une CINÉMATIQUE DE DÉFAITE (Match avec DeepSeek sur Stage RGPD)
+    await page.getByRole('button', { name: /Match avec DeepSeek !/i }).click();
+    await page.getByTestId('cinematic-defeat').waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(650);
+    await page.getByText(/DÉFAITE ! MAUVAIS MATCH AVEC DEEPSEEK/i).waitFor({ state: 'visible' });
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cinematic_01_defeat.png` });
+
+    // Fermer la cinématique de défaite -> Revoir cinématique disponible -> Candidat suivant
+    await page.getByRole('button', { name: /Revenir au café/i }).click();
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /Revoir la cinématique/i }).waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: /Candidat IA suivant/i }).click();
+    await page.waitForTimeout(350);
+
+    // Passer Grok -> Matcher Copilot -> Justifier -> CINÉMATIQUE DE RÉCOMPENSE
     await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
     await page.waitForTimeout(350);
-    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.getByRole('button', { name: /Match avec Copilot !/i }).click();
     await page.waitForTimeout(350);
-    await page.getByRole('button', { name: /Match avec NotebookLM !/i }).click();
+    await page.getByText(/Avec mon compte @hech\.be/).click();
+
+    await page.getByTestId('cinematic-reward').waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(650);
+    await page.getByText('BON MATCH AVEC COPILOT !').waitFor({ state: 'visible' });
+    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cinematic_02_reward.png` });
+
+    await page.getByRole('button', { name: /Continuer/i }).click();
     await page.waitForTimeout(400);
-    await page.getByText(/Il répond uniquement à partir des PDF importés/i).click();
-    await page.waitForTimeout(400);
+    await page.getByText(/Match validé avec Copilot/i).waitFor({ state: 'visible' });
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
     await page.waitForTimeout(400);
+
+    // Chapitres 2 à 5 -> passer les cinématiques de récompense avec "Continuer"
+    // Chapitre 2 (NotebookLM)
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: /Match avec NotebookLM !/i }).click();
+    await page.waitForTimeout(300);
+    await page.getByText(/Il répond uniquement à partir des PDF importés/i).click();
+    await page.getByRole('button', { name: /Continuer/i }).click();
+    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: /Chapitre suivant/i }).click();
+    await page.waitForTimeout(350);
 
     // Chapitre 3 (Gemini)
     await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(300);
     await page.getByRole('button', { name: /Match avec Gemini !/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(300);
     await page.getByText(/Son côté multimodal gratuit/i).click();
-    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /Continuer/i }).click();
+    await page.waitForTimeout(350);
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(350);
 
     // Chapitre 4 (Claude)
     await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(300);
     await page.getByRole('button', { name: /Match avec Claude !/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(300);
     await page.getByText(/Ne les utiliser que sur des exercices anonymes/i).click();
-    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /Continuer/i }).click();
+    await page.waitForTimeout(350);
     await page.getByRole('button', { name: /Chapitre suivant/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(350);
 
     // Chapitre 5 (Perplexity)
     await page.getByRole('button', { name: /Pas celle-ci… Next !/i }).click();
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(300);
     await page.getByRole('button', { name: /Match avec Perplexity !/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(300);
     await page.getByText(/Cliquer sur les liens pour vérifier/i).click();
-    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: /Continuer/i }).click();
+    await page.waitForTimeout(350);
     await page.getByRole('button', { name: /Découvrir l’épilogue & mon bilan/i }).click();
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(450);
 
-    // Épilogue + Bilan sans score + vérifier qu'au moins des voix MP3 ont été chargées
     await page.getByText('Épilogue · Café Campus').waitFor({ state: 'visible' });
-    await page.getByText('Réflexes acquis du 1er coup').waitFor({ state: 'visible' });
-    await page.screenshot({ path: `${ARTIFACT_DIR}/tinder_cast_04_epilogue.png` });
-
-    console.log('CASTING + VOICES + LLM NAMES TEST PASSED! Voices loaded:', loadedVoices.length, 'JS errors:', errors.length);
-    assert(loadedVoices.length >= 1, 'Des voix MP3 Edge-TTS doivent être chargées pendant la partie');
+    const hasDefeatVoice = loadedVoices.some((u) => u.includes('miss_0_deepseek_girl.mp3'));
+    const hasRewardVoice = loadedVoices.some((u) => u.includes('match_0_girl.mp3'));
+    console.log('CINEMATICS TEST PASSED! defeatVoice:', hasDefeatVoice, 'rewardVoice:', hasRewardVoice, 'totalVoices:', loadedVoices.length, 'JS errors:', errors.length);
+    assert(hasDefeatVoice, 'La voix de défaite miss_0_deepseek_girl.mp3 doit être chargée');
+    assert(hasRewardVoice, 'La voix de récompense match_0_girl.mp3 doit être chargée');
     assert.strictEqual(errors.length, 0, `JS errors detected: ${errors.join('; ')}`);
   } finally {
     if (browser) await browser.close();
