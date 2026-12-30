@@ -405,24 +405,65 @@ export const DATING_FILTERS = [
 ];
 
 /**
- * 5 missions séquentielles du Test de connaissances final (Point 4 · Option A)
- * Couvre les 5 réflexes clés sans score numérique, avec filtrage actif (« Next ! »)
- * et micro-justification en 1 clic.
+ * Histoire Visual Novel : « Café Campus — Léa & Léo (l'IA caméléon) »
+ */
+export const VN_STORY_PROLOGUE = {
+  planId: 'plan01_cafe_intro',
+  chapterBadge: 'Prologue · Rencontre au Café Campus',
+  speaker: 'Léa (Étudiante HECh)',
+  speakerRole: 'lea',
+  narration:
+    "Fin d'après-midi pluvieux au Café de la HECh. Débordée entre son rapport de stage, son syllabus et son TFE, Léa ouvre l'appli d'entraide étudiante… Quand un garçon prénommé Léo s'assoit soudain en face d'elle.",
+  leaThought:
+    "« Il a l'air hyper sympa… mais pourquoi j'ai l'impression qu'il parle un peu comme un assistant virtuel ? Et s'il changeait de personnalité selon ce que je lui demande ? Testons-le avant de lui faire confiance ! »",
+  leoGreeting:
+    "« Salut Léa ! Dis-moi sur quoi tu bloques aujourd'hui : je peux devenir l'allié parfait pour tes études… si tu sais reconnaître lequel de mes visages te convient ! »",
+  ctaLabel: 'S’asseoir en face de Léo et commencer l’histoire',
+};
+
+export const VN_STORY_EPILOGUE = {
+  planId: 'plan06_tfe_victoire',
+  chapterBadge: 'Épilogue · Café Campus',
+  speaker: 'Léo (L’IA caméléon)',
+  closingSpeech:
+    "« Bravo Léa ! Tu as compris mon secret : aucune IA ne sait tout faire parfaitement. Mais toi, tu sais désormais choisir le bon allié au bon moment, sans jamais mettre tes données en danger. »",
+};
+
+/**
+ * 5 chapitres séquentielles du Visual Novel / Test de connaissances final (Point 4 · Option A)
+ * Couvre les 5 réflexes clés sans score numérique, avec questions intégrées dans la fenêtre de jeu.
  */
 export const TINDER_KNOWLEDGE_MISSIONS = [
   {
     id: 'mission-test-rgpd',
     pillarLabel: 'Confidentialité & Stage (RGPD)',
+    chapterTitle: 'Chapitre 1 · Le secret du rapport de stage',
     avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
     studentLabel: 'Situation 1 · Rapport de stage privé',
+    sceneSetup:
+      "Léa sort son brouillon de rapport de stage rempli de vrais noms (patients, clients, entreprise). Léo s'approche de l'écran avec un léger reflet holographique…",
     situation:
-      "« Je dois relire et améliorer mon rapport de stage (entreprise, hôpital, exploitation agricole ou école) avec des données réelles. Quelle IA choisir sans risquer de fuite ? »",
+      "« Je dois absolument faire relire mon rapport de stage, mais il contient des données privées réelles. Quelle facette de Léo mérite ma confiance ? »",
+    leaInnerQuestion:
+      "💭 Ce que Léa se demande : « Si je lui donne mon texte maintenant, est-ce que mes données de stage restent protégées en Europe / à la HECh… ou est-ce qu'elles partent à l'autre bout du monde ? »",
     hint:
-      "💡 Indice : Pense d'abord à l'outil déjà inclus avec ton mail @hech.be (bouclier vert activé), ou aux outils européens/suisses qui ne s'entraînent pas sur tes textes.",
+      "💡 Intuition de Léa : Cherche l'outil déjà inclus avec ton mail @hech.be (bouclier vert activé), ou les outils européens/suisses qui ne s'entraînent jamais sur tes textes.",
     candidates: ['deepseek', 'grok', 'copilot-hech', 'euria'],
     goodIds: ['copilot-hech', 'euria', 'lumo'],
+    leoLines: {
+      deepseek:
+        "« Passe-moi vite tout ton rapport de stage ! Je raisonne à toute vitesse sur de longs textes et je suis 100 % gratuit ! »",
+      grok:
+        "« Balance ton texte ! Moi je suis ultra réactif et connecté en direct aux tendances pour pimenter tout ça ! »",
+      'copilot-hech':
+        "« Connecte-toi simplement avec ton compte @hech.be : mon bouclier vert s'active et tes textes de stage restent bien au chaud dans l'espace sécurisé de l'école. »",
+      euria:
+        "« Je t'attends depuis mes serveurs suisses 100 % énergies renouvelables : chez moi, zéro entraînement sur ton rapport de stage ! »",
+    },
     recommendedToolId: 'tool-copilot-hech',
     recommendedToolName: 'Microsoft Copilot (HECh 365)',
+    leoAskReason:
+      "« Avant qu'on commence la relecture, Léa : pourquoi tu me fais confiance à moi plutôt qu'aux autres pour ce stage ? »",
     justificationQuestion: "Pourquoi ce choix protège-t-il ton rapport de stage ?",
     justificationOptions: [
       {
@@ -444,27 +485,42 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
       },
     ],
     matchMessage:
-      "💚 Réflexe RGPD validé ! Avec Microsoft Copilot (@hech.be) ou Euria / Lumo (Suisse), tes données de stage restent confidentielles.",
+      "💚 Léa sourit, rassurée : avec Microsoft Copilot (@hech.be) ou Euria / Lumo (Suisse), ses données de stage restent confidentielles !",
     missMessages: {
       deepseek:
-        "😅 Oups ! DeepSeek est très fort en maths gratuites, mais ses serveurs cloud sont hors UE : jamais de données de stage dedans !",
+        "😅 Léa retire vite sa clé USB ! DeepSeek est très fort en maths gratuites, mais ses serveurs cloud sont hors UE : jamais de données de stage dedans !",
       grok:
-        "😅 Mauvais match ! Grok est relié aux flux du réseau X, pas à un espace confidentiel pour ton rapport de stage.",
+        "😅 Léa secoue la tête : Grok est relié aux flux du réseau X, pas à un espace confidentiel pour son rapport de stage.",
     },
   },
   {
     id: 'mission-test-syllabus',
     pillarLabel: 'Réviser son syllabus PDF sans hors-sujet',
+    chapterTitle: 'Chapitre 2 · La révélation ! (« Tu es une IA ! »)',
     avatar: '/images/sare-ai/avatar_garcon_pixar.jpg',
     studentLabel: 'Situation 2 · Syllabus PDF de 90 pages',
+    sceneSetup:
+      "Soudain, les yeux de Léo clignotent en bleu numérique ! Léo éclate de rire : « Démasqué ! Je suis l'IA caméléon du campus… Choisis ma bonne version pour ton syllabus de 90 pages ! »",
     situation:
-      "« J'ai un syllabus PDF de 90 pages (droit, compta ou sciences) et je veux réviser UNIQUEMENT la matière de mon prof, sans notions inventées hors cours. Qui choisir ? »",
+      "« Maintenant que je connais ton secret, Léo… je veux réviser MON syllabus PDF de 90 pages sans aucune notion inventée d'Internet. Quelle forme prends-tu ? »",
+    leaInnerQuestion:
+      "💭 Ce que Léa se demande : « Comment être sûre qu'il ne va pas mélanger le cours de mon prof avec des définitions inventées sur tout le web ? »",
     hint:
-      "💡 Indice : Écarte les chatbots généralistes qui piochent partout sur Internet. Cherche le carnet de révision gratuit de Google qui travaille en vase clos sur TES PDF.",
+      "💡 Intuition de Léa : Écarte les chatbots généralistes qui piochent partout sur Internet. Cherche le carnet gratuit de Google qui travaille en vase clos sur TES PDF.",
     candidates: ['chatgpt', 'grok', 'notebooklm'],
     goodIds: ['notebooklm'],
+    leoLines: {
+      chatgpt:
+        "« Je connais des millions de sujets par cœur ! Je vais te faire une fiche très fluide… avec plein d'exemples généraux tirés de ma mémoire ! »",
+      grok:
+        "« Pas besoin de lire 90 pages : donne-moi juste le sujet et je te résume ce qui circule en ce moment en ligne ! »",
+      notebooklm:
+        "« Glisse juste ton PDF de 90 pages sur la table : je ferme la porte à tout Internet, je réponds uniquement d'après ton prof et je peux même t'en faire un podcast audio ! »",
+    },
     recommendedToolId: 'tool-notebooklm',
     recommendedToolName: 'NotebookLM (Google)',
+    leoAskReason:
+      "« Pas mal, tu as deviné mon mode carnet de révision ! Et dis-moi, comment j'évite le hors-sujet à ton examen ? »",
     justificationQuestion: "Pourquoi NotebookLM évite-t-il le hors-sujet à l'examen ?",
     justificationOptions: [
       {
@@ -486,27 +542,42 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
       },
     ],
     matchMessage:
-      "💚 Match 100 % fidèle au cours ! NotebookLM travaille exclusivement sur tes propres PDF sans inventer hors syllabus.",
+      "💚 Léa valide ! En mode NotebookLM, Léo reste 100 % fidèle au syllabus sans rien inventer hors cours.",
     missMessages: {
       chatgpt:
-        "😅 Piège fréquent ! ChatGPT risque de mélanger ses connaissances générales avec ton cours ou d'inventer un détail absent du syllabus.",
+        "😅 Léa l'arrête tout de suite : ChatGPT risque de mélanger ses connaissances générales avec le cours exact du prof !",
       grok:
-        "😅 Pas adapté : Grok suit l'actualité sur X plutôt que la rigueur de ton syllabus HECh.",
+        "😅 Pas adapté ! Grok suit l'actualité sur X plutôt que la rigueur du syllabus HECh.",
     },
   },
   {
     id: 'mission-test-multimodal',
     pillarLabel: 'Lire une photo de schéma (Multimodal)',
+    chapterTitle: 'Chapitre 3 · La photo du tableau impossible',
     avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
     studentLabel: 'Situation 3 · Photo du tableau & schémas',
+    sceneSetup:
+      "Léa pose son smartphone sur la table du café : la photo d'un schéma complexe pris à toute vitesse au tableau juste avant la pause.",
     situation:
-      "« J'ai pris en photo un schéma complexe dessiné au tableau en cours (biologie, agronomie ou économie) et je veux que l'IA l'analyse et me l'explique simplement. »",
+      "« J'ai pris en photo ce schéma de cours (biologie, agronomie ou économie) : quel modèle dois-je activer en toi pour que tu le lises et me l'expliques gratuitement ? »",
+    leaInnerQuestion:
+      "💭 Ce que Léa se demande : « Est-ce que ce modèle sait vraiment analyser une photo complexe gratuitement, ou est-il plutôt limité au texte ? »",
     hint:
-      "💡 Indice : Choisis l'assistant de Google reconnu en version gratuite pour décrypter photos de tableaux, graphiques, notes manuscrites et vidéos.",
+      "💡 Intuition de Léa : Choisis l'assistant de Google reconnu en version gratuite pour décrypter photos de tableaux, graphiques, notes manuscrites et vidéos.",
     candidates: ['euria', 'gemini', 'grok'],
     goodIds: ['gemini'],
+    leoLines: {
+      euria:
+        "« Je suis le champion suisse du texte confidentiel… mais pour décortiquer des photos complexes de tableaux ou générer des visuels, je reste très sobre ! »",
+      gemini:
+        "« Montre-moi ta photo ! En mode multimodal gratuit, je lis les flèches de ton schéma, tes notes manuscrites et même des vidéos de cours. »",
+      grok:
+        "« Je préfère commenter l'actu chaude plutôt que décortiquer ton schéma du tableau en détail ! »",
+    },
     recommendedToolId: 'tool-gemini',
     recommendedToolName: 'Gemini (Google)',
+    leoAskReason:
+      "« Allez Léa, un dernier réflexe avant que je décrypte ton schéma : qu'est-ce qui fait de Gemini ton allié ici ? »",
     justificationQuestion: "Qu'est-ce qui fait de Gemini le bon outil pour cette situation ?",
     justificationOptions: [
       {
@@ -528,10 +599,10 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
       },
     ],
     matchMessage:
-      "💚 Match Multimodal ! Gemini décrypte gratuitement tes photos de tableaux et schémas de cours.",
+      "💚 Bien joué ! En mode Gemini, Léo décrypte gratuitement la photo du schéma étape par étape.",
     missMessages: {
       euria:
-        "😅 Euria est top pour le texte et le RGPD suisse, mais bien moins taillé pour analyser des photos complexes et schémas.",
+        "😅 Euria est top pour le texte et le RGPD suisse, mais bien moins taillé pour analyser des photos complexes de schémas.",
       grok:
         "😅 Pas le bon match : Grok n'est pas l'outil de référence pour décrypter un schéma pédagogique du tableau.",
     },
@@ -539,16 +610,31 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
   {
     id: 'mission-test-math-code',
     pillarLabel: 'Maths, Code & Graphiques (sans données privées)',
+    chapterTitle: 'Chapitre 4 · Casse-tête de stats & formules',
     avatar: '/images/sare-ai/avatar_garcon_pixar.jpg',
     studentLabel: 'Situation 4 · Stats, Excel & Code',
+    sceneSetup:
+      "Deux cafés plus tard, Léa sort un exercice de statistiques et une formule Excel qui refuse de fonctionner — 100 % anonyme, sans aucun nom réel.",
     situation:
-      "« Je bloque sur une formule Excel, un calcul statistique ou un script informatique (exercice 100 % théorique, aucune donnée personnelle). Je veux une explication logique ultra propre. »",
+      "« Cet exercice théorique ne contient aucune donnée personnelle. Quelle version de toi va me donner l'explication logique et le code les plus propres ? »",
+    leaInnerQuestion:
+      "💭 Ce que Léa se demande : « Puisqu'il n'y a aucune donnée privée ici, puis-je choisir les spécialistes des maths, graphiques et code… et quelle précaution garder ? »",
     hint:
-      "💡 Indice : Sans aucune donnée privée, Claude (pour les schémas, code et raisonnement nuancé) ou DeepSeek (logique/maths gratuit) excellent ici.",
+      "💡 Intuition de Léa : Sans aucune donnée privée, Claude (schémas, code, raisonnement nuancé) ou DeepSeek (logique/maths gratuit) excellent ici.",
     candidates: ['muse-meta', 'claude', 'deepseek'],
     goodIds: ['claude', 'deepseek', 'qwen', 'zai'],
+    leoLines: {
+      'muse-meta':
+        "« Des stats ? Moi je préfère créer des images stylées pour les réseaux sociaux et lancer des idées créatives ! »",
+      claude:
+        "« Montre-moi ta formule ! Je décortique le raisonnement proprement, je corrige le code et je peux même dessiner un graphique clair. »",
+      deepseek:
+        "« Envoie l'exercice théorique ! Je déroule toute la démonstration mathématique gratuitement étape par étape. »",
+    },
     recommendedToolId: 'tool-claude',
     recommendedToolName: 'Claude (Anthropic)',
+    leoAskReason:
+      "« Top ! Mais dis-moi juste avant qu'on résolve cette formule : quelle règle d'or accompagne toujours mes versions maths & code ? »",
     justificationQuestion: "Quelle règle d'or accompagne ces champions des maths et du code ?",
     justificationOptions: [
       {
@@ -570,25 +656,40 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
       },
     ],
     matchMessage:
-      "💚 Match Logique & Code ! Claude et DeepSeek excellent sur les maths, stats et code tant que l'exercice reste anonyme.",
+      "💚 Parfait ! En mode Claude ou DeepSeek, Léo résout les maths et le code tant que l'exercice reste anonyme.",
     missMessages: {
       'muse-meta':
-        "😅 Oups ! Meta AI / Muse est axé créativité sociale et images, pas démonstrations mathématiques ni débogage de code.",
+        "😅 Léa rigole : Meta AI / Muse est fait pour la créativité visuelle sociale, pas pour déboguer ses statistiques !",
     },
   },
   {
     id: 'mission-test-sources',
     pillarLabel: 'Chiffres récents & Sources cliquables',
+    chapterTitle: 'Chapitre 5 · L’épreuve de vérité du TFE',
     avatar: '/images/sare-ai/avatar_fille_pixar.jpg',
     studentLabel: 'Situation 5 · Sources web vérifiables',
+    sceneSetup:
+      "Avant de quitter le café, Léa garde son dernier défi : vérifier des chiffres officiels récents pour son Travail de Fin d'Études.",
     situation:
-      "« Pour mon TFE, je veux les chiffres officiels récents sur un sujet belge ou européen, avec les liens cliquables des vraies sources pour éviter les inventions. »",
+      "« Pour mon TFE, je veux les chiffres officiels belges ou européens les plus récents, avec de vrais liens cliquables pour tout vérifier moi-même. Qui actives-tu, Léo ? »",
+    leaInnerQuestion:
+      "💭 Ce que Léa se demande : « Lequel de ses visages va vraiment chercher sur le web actuel en citant des liens vérifiables… au lieu d'inventer ou de rester coincé dans mes vieux PDF ? »",
     hint:
-      "💡 Indice : Attention, NotebookLM ne cherche pas sur Internet ! Choisis plutôt le 'détective du web' qui place un lien cliquable derrière chaque affirmation.",
+      "💡 Intuition de Léa : Attention, NotebookLM ne va pas sur Internet ! Choisis le 'détective du web' qui place un numéro cliquable derrière chaque phrase.",
     candidates: ['notebooklm', 'perplexity', 'muse-meta'],
     goodIds: ['perplexity', 'mistral'],
+    leoLines: {
+      notebooklm:
+        "« Attention Léa : en mode NotebookLM, je ne lis que les fichiers que tu m'as donnés — je ne sors jamais chercher l'actu sur le web ! »",
+      perplexity:
+        "« Chapeau de détective vissé ! Je parcours les études et sites officiels récents et je mets un lien cliquable derrière chaque chiffre. »",
+      'muse-meta':
+        "« Je suis doué pour les visuels créatifs, pas pour sourcer une bibliographie académique ! »",
+    },
     recommendedToolId: 'tool-perplexity',
     recommendedToolName: 'Perplexity',
+    leoAskReason:
+      "« Dernier quiz avant de refermer mon ordinateur, Léa : même avec des liens cliquables, quel réflexe dois-tu garder ? »",
     justificationQuestion: "Quel réflexe critique garder même lorsque Perplexity affiche des liens ?",
     justificationOptions: [
       {
@@ -610,7 +711,7 @@ export const TINDER_KNOWLEDGE_MISSIONS = [
       },
     ],
     matchMessage:
-      "💚 Match Détective ! Perplexity te fournit les liens cliquables ; à toi ensuite d'évaluer la qualité de chaque source.",
+      "💚 Ultime match validé ! Perplexity fournit les liens directs, et Léa garde l'œil critique sur chaque source.",
     missMessages: {
       notebooklm:
         "😅 Attention au piège ! NotebookLM ne va PAS sur le web : il ne lit que les PDF que tu lui donnes.",
