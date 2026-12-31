@@ -16,6 +16,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import AiSpeedDatingTinder from './AiSpeedDatingTinder';
+import CampusScenarioGame from './CampusScenarioGame';
 import DetectiveSourcesGame from './DetectiveSourcesGame';
 import SingleMethodVisualizer from './SingleMethodVisualizer';
 import SareAiChallenges from './SareAiChallenges';
@@ -517,6 +518,14 @@ export default function BranchingItineraryPlayer({
                   knowledgeTest
                 />
               )}
+              {node.widgetType === 'scenario-final-game' && (
+                <CampusScenarioGame
+                  moduleId={node.gameModuleId}
+                  darkMode={darkMode}
+                  savedTools={savedTools}
+                  onToggleSaveTool={onToggleSaveTool}
+                />
+              )}
               {node.widgetType === 'detective-compact' && (
                 <DetectiveSourcesGame
                   darkMode={darkMode}
@@ -561,7 +570,7 @@ export default function BranchingItineraryPlayer({
                     onClick={() => goToNode(node.testNodeId)}
                     className="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                   >
-                    💘 Tester mes connaissances (Tinder des IA)
+                    {node.testLabel || '💘 Tester mes connaissances (Tinder des IA)'}
                   </button>
                 )}
                 <button

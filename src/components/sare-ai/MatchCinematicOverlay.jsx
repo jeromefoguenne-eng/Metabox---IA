@@ -29,11 +29,13 @@ export default function MatchCinematicOverlay({
   subtitleText,
   onContinue,
   onReplayVoice,
+  rewardPlanId = 'cinematique_recompense',
+  defeatPlanId = 'cinematique_defaite',
   durationMs = 5800,
 }) {
   const isReward = type === 'reward';
   const candidateFirstName = profile?.shortName || profile?.name || 'IA';
-  const planId = isReward ? 'cinematique_recompense' : 'cinematique_defaite';
+  const planId = isReward ? rewardPlanId : defeatPlanId;
 
   useEffect(() => {
     const timer = setTimeout(() => {
